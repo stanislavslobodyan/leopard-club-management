@@ -47,6 +47,11 @@ public sealed record ComputerCard(
     string Storage)
 {
     public string NetworkName { get; init; } = "";
+    public string ActiveClientName { get; init; } = "";
+    public string ActiveGame { get; init; } = "";
+    public string ActiveRemainingText { get; init; } = "";
+    public bool HasActiveSession => !string.IsNullOrWhiteSpace(ActiveClientName);
+    public bool HasNoActiveSession => !HasActiveSession;
     public bool IsArchived { get; init; }
     public bool CanEdit => !IsArchived;
     public string ArchiveActionText => IsArchived ? "↶" : "▱";

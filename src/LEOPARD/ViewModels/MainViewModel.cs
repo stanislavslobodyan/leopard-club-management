@@ -541,7 +541,21 @@ public partial class MainViewModel : ViewModelBase
 
     private void Refresh()
     {
-        ComputerRecords.ReplaceWith(_repository.GetComputers(includeArchived: true));
+        _sessionCache = _repository.GetActiveSessions();
+        ComputerRecords.ReplaceWith(_repository.GetComputers(includeArchived: true).Select(computer =>
+        {
+            var session = _sessionCache.FirstOrDefault(item => item.ComputerId == computer.Id);
+            var minutesLeft = session is null ? 0 : Math.Max(0, (int)Math.Ceiling((session.PlannedEnd - DateTime.Now).TotalMinutes));
+            var remainingText = minutesLeft >= 60
+                ? $"{minutesLeft / 60} год {minutesLeft % 60:00} хв"
+                : $"{minutesLeft} хв";
+            return computer with
+            {
+                ActiveClientName = session?.ClientName ?? "",
+                ActiveGame = session?.Game ?? "",
+                ActiveRemainingText = session is null ? "" : remainingText
+            };
+        }));
         Computers.ReplaceWith(ComputerRecords.Where(c => !c.IsArchived));
         AvailableComputers.ReplaceWith(Computers.Where(c => c.Status == "Вільний"));
         Reservations.ReplaceWith(_repository.GetReservations());
@@ -562,7 +576,6 @@ public partial class MainViewModel : ViewModelBase
         TariffRecords.ReplaceWith(_repository.GetTariffs(includeArchived: true));
         Tariffs.ReplaceWith(TariffRecords.Where(t => !t.IsArchived));
         ApplyTariffFilter();
-        _sessionCache = _repository.GetActiveSessions();
         HistorySessions.ReplaceWith(_repository.GetCompletedSessions());
         RefreshOccupancyHeatmap();
         RefreshAccruedAmount();
