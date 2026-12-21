@@ -52,11 +52,11 @@ public sealed record ComputerCard(
     public string ArchiveActionText => IsArchived ? "↶" : "▱";
     public string ArchiveActionTooltip => IsArchived ? "Повернути з архіву" : "Архівувати ПК";
     public string ManagementStatusText => IsArchived ? "В архіві" : Status;
-    public string ManagementStatusColor => IsArchived ? "#FFB454" : StatusColor;
+    public string ManagementStatusColor => IsArchived ? "#E08B62" : StatusColor;
     public string StatusColor => Status switch
     {
-        "Активний" => "#C7F36B",
-        "Заброньований" => "#72B8FF",
+        "Активний" => "#D6EF55",
+        "Заброньований" => "#D6EF55",
         _ => "#9FE2B2"
     };
 
@@ -82,7 +82,7 @@ public sealed record ClientCard(
     public string ArchiveActionText => IsArchived ? "↶" : "▱";
     public string ArchiveActionTooltip => IsArchived ? "Повернути з архіву" : "Архівувати клієнта";
     public string ManagementStatusText => IsArchived ? "В архіві" : StatusText;
-    public string ManagementStatusColor => IsArchived ? "#FFB454" : "#9FE2B2";
+    public string ManagementStatusColor => IsArchived ? "#E08B62" : "#9FE2B2";
     public string VisitsText => $"Візитів: {Visits}";
     public string LoyaltyText => $"Бали: {LoyaltyPoints}";
     public string AccountBalanceText => AccountBalance.ToString("N0", CultureInfo.GetCultureInfo("uk-UA")) + " ₴";
@@ -159,3 +159,4 @@ public sealed record TariffCard(
 }
 
 public sealed record DurationChoice(int Minutes, string DisplayText);
+

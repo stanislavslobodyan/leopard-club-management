@@ -13,17 +13,17 @@ public sealed class ClientTimelineWindow : Window
         var sessions = history.OrderByDescending(item => item.EndedAt).ToArray();
         var movements = balanceTransactions.Take(6).ToArray();
         Title = $"LEOPARD — {client.Name}"; Width = 820; Height = 760; MinWidth = 430; MinHeight = 520;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0D14"); Foreground = Brush("#F6F7FA");
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#12110E"); Foreground = Brush("#F3EEE4");
 
         var content = new StackPanel { Spacing = 15, Margin = new Thickness(22) };
         var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto"), Margin = new Thickness(0, 0, 0, 2) };
         var initials = string.Join("", client.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(word => word[..1].ToUpperInvariant()));
-        heading.Children.Add(new Border { Width = 54, Height = 54, CornerRadius = new CornerRadius(17), Background = Brush("#D7FF57"), Child = new TextBlock { Text = initials, Foreground = Brush("#12160C"), FontSize = 20, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
+        heading.Children.Add(new Border { Width = 54, Height = 54, CornerRadius = new CornerRadius(17), Background = Brush("#D6EF55"), Child = new TextBlock { Text = initials, Foreground = Brush("#1C2408"), FontSize = 20, FontWeight = FontWeight.Black, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center } });
         var identity = new StackPanel { Spacing = 4, Margin = new Thickness(13, 1, 0, 0), VerticalAlignment = VerticalAlignment.Center };
         identity.Children.Add(new TextBlock { Text = client.Name, FontSize = 24, FontWeight = FontWeight.Bold });
-        identity.Children.Add(new TextBlock { Text = $"{client.Phone}  ·  {client.Email}  ·  {client.ManagementStatusText}", Foreground = Brush("#98A2B4"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
+        identity.Children.Add(new TextBlock { Text = $"{client.Phone}  ·  {client.Email}  ·  {client.ManagementStatusText}", Foreground = Brush("#A39888"), FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
         Grid.SetColumn(identity, 1); heading.Children.Add(identity);
-        var loyalty = new Border { Background = Brush("#202A1B"), CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 7), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = $"✦  {client.LoyaltyPoints} балів", Foreground = Brush("#D7FF57"), FontSize = 11, FontWeight = FontWeight.SemiBold } };
+        var loyalty = new Border { Background = Brush("#272318"), CornerRadius = new CornerRadius(9), Padding = new Thickness(10, 7), VerticalAlignment = VerticalAlignment.Center, Child = new TextBlock { Text = $"✦  {client.LoyaltyPoints} балів", Foreground = Brush("#D6EF55"), FontSize = 11, FontWeight = FontWeight.SemiBold } };
         Grid.SetColumn(loyalty, 2); heading.Children.Add(loyalty); content.Children.Add(heading);
 
         var stats = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*"), ColumnSpacing = 8 };
@@ -34,8 +34,8 @@ public sealed class ClientTimelineWindow : Window
         var next = new Border { Background = Brush("#18231D"), BorderBrush = Brush("#34452D"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13) };
         var nextStack = new StackPanel { Spacing = 5 };
         nextStack.Children.Add(new TextBlock { Text = "НАСТУПНИЙ ВІЗИТ", FontSize = 9, Foreground = Brush("#A9B493"), FontWeight = FontWeight.SemiBold });
-        nextStack.Children.Add(new TextBlock { Text = nextReservation is null ? "Поки без бронювання — час запланувати катку" : $"{nextReservation.StartText}  ·  {nextReservation.ComputerLabel}  ·  {nextReservation.DurationText}", Foreground = Brush("#D7FF57"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
-        if (nextReservation is not null) nextStack.Children.Add(new TextBlock { Text = nextReservation.ClientName, Foreground = Brush("#98A2B4"), FontSize = 10 });
+        nextStack.Children.Add(new TextBlock { Text = nextReservation is null ? "Поки без бронювання — час запланувати катку" : $"{nextReservation.StartText}  ·  {nextReservation.ComputerLabel}  ·  {nextReservation.DurationText}", Foreground = Brush("#D6EF55"), FontSize = 14, FontWeight = FontWeight.SemiBold, TextWrapping = TextWrapping.Wrap });
+        if (nextReservation is not null) nextStack.Children.Add(new TextBlock { Text = nextReservation.ClientName, Foreground = Brush("#A39888"), FontSize = 10 });
         next.Child = nextStack; content.Children.Add(next);
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("1.25*,0.9*"), ColumnSpacing = 12 };
@@ -45,7 +45,7 @@ public sealed class ClientTimelineWindow : Window
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
             row.Children.Add(new TextBlock { Text = session.Game, FontWeight = FontWeight.SemiBold, FontSize = 11, TextTrimming = TextTrimming.CharacterEllipsis });
-            var amount = new TextBlock { Text = session.AmountText, Foreground = Brush("#D7FF57"), FontWeight = FontWeight.Bold, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(amount, 1); row.Children.Add(amount);
+            var amount = new TextBlock { Text = session.AmountText, Foreground = Brush("#D6EF55"), FontWeight = FontWeight.Bold, FontSize = 11, VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(amount, 1); row.Children.Add(amount);
             var detail = new TextBlock { Text = $"{session.EndedAt:dd.MM.yyyy}  ·  {session.ComputerLabel}  ·  {session.DurationText}", Foreground = Brush("#929BAD"), FontSize = 9, TextTrimming = TextTrimming.CharacterEllipsis }; Grid.SetRow(detail, 1); row.Children.Add(detail);
             sessionList.Children.Add(new Border { Background = Brush("#11141C"), CornerRadius = new CornerRadius(8), Padding = new Thickness(9), Child = row });
         }
@@ -56,7 +56,7 @@ public sealed class ClientTimelineWindow : Window
         var movementList = new StackPanel { Spacing = 7, Margin = new Thickness(0, 10, 0, 0) };
         foreach (var movement in movements)
         {
-            var color = movement.Amount >= 0 ? "#D7FF57" : "#FFB454";
+            var color = movement.Amount >= 0 ? "#D6EF55" : "#E08B62";
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), RowDefinitions = new RowDefinitions("Auto,Auto") };
             row.Children.Add(new TextBlock { Text = movement.AtText, FontSize = 10, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis });
             var amount = new TextBlock { Text = movement.AmountText, Foreground = Brush(color), FontWeight = FontWeight.Bold, FontSize = 10, VerticalAlignment = VerticalAlignment.Center }; Grid.SetColumn(amount, 1); row.Children.Add(amount);
@@ -72,19 +72,20 @@ public sealed class ClientTimelineWindow : Window
     private static StackPanel Panel(string title, string subtitle)
     {
         var panel = new StackPanel { Spacing = 3, Margin = new Thickness(12) };
-        panel.Children.Add(new TextBlock { Text = title, FontSize = 10, Foreground = Brush("#D7FF57"), FontWeight = FontWeight.Bold });
+        panel.Children.Add(new TextBlock { Text = title, FontSize = 10, Foreground = Brush("#D6EF55"), FontWeight = FontWeight.Bold });
         panel.Children.Add(new TextBlock { Text = subtitle, FontSize = 9, Foreground = Brush("#929BAD") });
         return panel;
     }
     private static void AddMetric(Grid grid, int column, string title, string value, string glyph)
     {
         var stack = new StackPanel { Spacing = 6 };
-        stack.Children.Add(new TextBlock { Text = glyph, FontSize = 15, Foreground = Brush("#D7FF57") });
+        stack.Children.Add(new TextBlock { Text = glyph, FontSize = 15, Foreground = Brush("#D6EF55") });
         stack.Children.Add(new TextBlock { Text = title, FontSize = 8, Foreground = Brush("#929BAD"), FontWeight = FontWeight.SemiBold });
         stack.Children.Add(new TextBlock { Text = value, FontSize = 11, FontWeight = FontWeight.Bold, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis });
-        var border = new Border { Background = Brush("#171A24"), BorderBrush = Brush("#292C3A"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = stack };
+        var border = new Border { Background = Brush("#1C1914"), BorderBrush = Brush("#3D362C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(10), Child = stack };
         Grid.SetColumn(border, column); grid.Children.Add(border);
     }
 
     private static IBrush Brush(string value) => Avalonia.Media.Brush.Parse(value);
 }
+

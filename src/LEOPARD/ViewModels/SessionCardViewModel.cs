@@ -47,7 +47,7 @@ public partial class SessionCardViewModel : ObservableObject
         <= 30 => $"{Math.Ceiling((_session.PlannedEnd - _now).TotalMinutes)} хв до кінця",
         _ => "Активний"
     };
-    public string StatusColor => (_session.PlannedEnd - _now).TotalMinutes <= 30 ? "#FFB454" : "#D7FF57";
+    public string StatusColor => (_session.PlannedEnd - _now).TotalMinutes <= 30 ? "#E08B62" : "#D6EF55";
 
     public void UpdateTime(DateTime now)
     {
@@ -74,3 +74,4 @@ public partial class SessionCardViewModel : ObservableObject
     [RelayCommand]
     private void End() => _end(_session.Id);
 }
+

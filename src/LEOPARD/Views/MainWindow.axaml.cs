@@ -179,3 +179,4 @@ public partial class MainWindow : Window
         viewModel.SelectedPage = "Сеанси";
     }
 }
+

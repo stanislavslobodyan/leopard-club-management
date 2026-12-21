@@ -255,7 +255,7 @@ public partial class MainViewModel : ViewModelBase
         "Аналітика" => "Аналітика завантаженості",
         "Сеанси" => "Активні сеанси",
         "Налаштування" => "Налаштування",
-        _ => "Огляд"
+        _ => "Огляд залу"
     };
 
     public string PageSubtitle => SelectedPage switch
@@ -268,7 +268,7 @@ public partial class MainViewModel : ViewModelBase
         "Аналітика" => "Кількість завершених сеансів за днями тижня та годинами за останні 30 днів.",
         "Сеанси" => "Керуйте активними сеансами та контролюйте залишок часу.",
         "Налаштування" => "Локальне збереження та підключення робочих місць.",
-        _ => "Усе, що відбувається у клубі зараз."
+        _ => "Місце, яке грає, видно одразу. Вільне — натискається і стає сеансом."
     };
 
     public bool IsDashboard => SelectedPage == "Огляд";
@@ -721,7 +721,7 @@ public partial class MainViewModel : ViewModelBase
         if (busiestHour is not null)
         {
             var index = HourlyOccupancy.IndexOf(busiestHour);
-            HourlyOccupancy[index] = busiestHour with { BarColor = "#C7F36B" };
+            HourlyOccupancy[index] = busiestHour with { BarColor = "#D6EF55" };
         }
     }
 
@@ -1117,6 +1117,21 @@ public partial class MainViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void StartSessionOnComputer(int id)
+    {
+        var computer = Computers.FirstOrDefault(item => item.Id == id);
+        if (computer is null) return;
+        if (computer.Status != "Вільний")
+        {
+            SelectedPage = "Сеанси";
+            return;
+        }
+        StartSession();
+        if (IsStartDialogOpen)
+            SelectedComputer = AvailableComputers.FirstOrDefault(item => item.Id == id) ?? SelectedComputer;
+    }
+
+    [RelayCommand]
     private void ConfirmStartSession()
     {
         if (!CanConfirmStart || SelectedComputer is null || SelectedClient is null ||
@@ -1263,3 +1278,4 @@ internal static class ObservableCollectionExtensions
             collection.Add(value);
     }
 }
+
