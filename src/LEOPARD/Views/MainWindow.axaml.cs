@@ -65,6 +65,19 @@ public partial class MainWindow : Window
             await new ChangePasswordWindow(viewModel.Employee).ShowDialog(this);
     }
 
+    private async void ImportClients_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || !viewModel.CanImportClients) return;
+        var csv = new FilePickerFileType("CSV") { Patterns = new[] { "*.csv", "*.txt" }, MimeTypes = new[] { "text/csv", "text/plain" } };
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Вибрати CSV зі списком клієнтів", AllowMultiple = false, FileTypeFilter = new[] { csv } });
+        if (files.Count == 0) return;
+        ClientCsvImportResult import;
+        try { import = ClientCsvImportService.Parse(await File.ReadAllTextAsync(files[0].Path.LocalPath, Encoding.UTF8)); }
+        catch (Exception ex) { viewModel.StatusMessage = $"Не вдалося прочитати CSV: {ex.Message}"; return; }
+        if (await new ClientImportPreviewWindow(import, files[0].Name).ShowDialog<bool?>(this) != true) return;
+        viewModel.ImportClients(import);
+    }
+
     private async void SwitchEmployee_Click(object? sender, RoutedEventArgs e)
     {
         var login = new EmployeeLoginWindow();

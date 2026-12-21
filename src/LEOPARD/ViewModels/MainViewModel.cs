@@ -89,6 +89,7 @@ public partial class MainViewModel : ViewModelBase
     public bool CanBackupLocalDatabase => !_isRemoteRepository;
     public bool CanResolveReservations => !_isRemoteRepository;
     public bool CanManageBalances => CanManageRecords && !_isRemoteRepository;
+    public bool CanImportClients => CanManageRecords && !_isRemoteRepository;
     public IReadOnlyList<HistorySessionCard> GetClientTimeline(int clientId) => HistorySessions.Where(item => item.ClientId == clientId).ToList();
     public ReservationCard? GetClientNextReservation(ClientCard client) => Reservations.Where(item => item.ClientName == client.Name && item.StartsAt >= DateTime.Now).OrderBy(item => item.StartsAt).FirstOrDefault();
     public IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTimeline(int clientId) => _repository.GetClientBalanceTransactions(clientId);
@@ -106,6 +107,18 @@ public partial class MainViewModel : ViewModelBase
         return true;
     }
     public decimal GetAccruedForDate(DateTime date) => _repository.GetAccruedAmountForDate(date);
+    public (int Added, int Skipped) ImportClients(ClientCsvImportResult import)
+    {
+        if (!CanImportClients) return (0, import.Records.Count + import.InvalidRows);
+        var added = 0;
+        foreach (var client in import.Records)
+            if (_repository.AddClient(client.Name, client.Phone, client.Email, client.BirthDate, client.Balance, client.Note, client.FavoriteGame) > 0) added++;
+        var skipped = import.InvalidRows + import.Records.Count - added;
+        Refresh();
+        Audit("Імпорт клієнтів", $"Додано {added}, пропущено {skipped} записів.");
+        StatusMessage = $"Імпортовано клієнтів: {added}; пропущено: {skipped}.";
+        return (added, skipped);
+    }
     public ObservableCollection<string> GameOptions { get; } =
         ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =

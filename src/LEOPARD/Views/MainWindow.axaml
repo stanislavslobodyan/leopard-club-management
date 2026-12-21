@@ -187,7 +187,7 @@
                         <Border Classes="panel" Padding="12" IsVisible="{Binding HasNoComputers}"><TextBlock Text="{Binding ComputerEmptyStateText}" Classes="muted" FontSize="11"/></Border>
                     </StackPanel>
 
-                    <StackPanel IsVisible="{Binding IsClients}" Spacing="10">
+                    <StackPanel IsVisible="{Binding IsClients}" Spacing="10"><Button Classes="secondary" Content="Імпортувати клієнтів із CSV" Click="ImportClients_Click" IsVisible="{Binding CanImportClients}" HorizontalAlignment="Left"/>
                         <UniformGrid Columns="{Binding ResponsiveMetricColumns}">
                             <Border Classes="metric" Margin="0,0,7,0" Padding="9" Height="72"><StackPanel Spacing="2"><TextBlock Text="КЛІЄНТИ У БАЗІ" Classes="eyebrow"/><TextBlock Text="{Binding Clients.Count}" FontSize="18" Foreground="#C7F36B"/><TextBlock Text="Зареєстровані клієнти" FontSize="9" Classes="muted"/></StackPanel></Border>
                             <Border Classes="metric" Margin="0,0,7,0" Padding="9" Height="72"><StackPanel Spacing="2"><TextBlock Text="НОВИХ ЦЬОГО МІСЯЦЯ" Classes="eyebrow"/><TextBlock Text="{Binding NewClientsThisMonth}" FontSize="18"/><TextBlock Text="Нові профілі" FontSize="9" Classes="muted"/></StackPanel></Border>
