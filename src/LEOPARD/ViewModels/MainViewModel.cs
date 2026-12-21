@@ -161,6 +161,18 @@ public partial class MainViewModel : ViewModelBase
     public string TotalClientBalance => Clients.Sum(c => c.AccountBalance).ToString("N0", CultureInfo.GetCultureInfo("uk-UA")) + " ₴";
     public int TotalLoyaltyPoints => Clients.Sum(c => c.LoyaltyPoints);
     public int HistoryTodayCount => HistorySessions.Count(s => s.EndedAt.Date == DateTime.Today);
+    private IEnumerable<HistorySessionCard> RecentHistory => HistorySessions.Where(s => s.EndedAt >= DateTime.Today.AddDays(-29));
+    public int SessionsLast30Days => RecentHistory.Count();
+    public string AverageSessionDurationText => RecentHistory.Any()
+        ? FormatHours((int)Math.Round(RecentHistory.Average(s => s.DurationMinutes))) + " год"
+        : "—";
+    public string TopGameText => RecentHistory.GroupBy(s => s.Game, StringComparer.OrdinalIgnoreCase)
+        .OrderByDescending(group => group.Count()).ThenBy(group => group.Key)
+        .Select(group => group.Key).FirstOrDefault() ?? "Поки немає даних";
+    public string ReturningClientShareText => Clients.Count == 0
+        ? "0%"
+        : $"{Math.Round(Clients.Count(client => client.Visits > 1) * 100d / Clients.Count):0}%";
+    public bool IsSetupNeeded => ComputerCount == 0 || Clients.Count == 0 || Tariffs.Count == 0;
     public string HistoryHoursToday => FormatHours(HistorySessions.Where(s => s.EndedAt.Date == DateTime.Today).Sum(s => s.DurationMinutes)) + " год";
     public ReservationCard? NextReservation => Reservations.Where(r => r.StartsAt >= DateTime.Now).OrderBy(r => r.StartsAt).FirstOrDefault();
     public IReadOnlyList<ReservationCard> ReservationsForSelectedDay => Reservations.Where(r => r.StartsAt.Date == SelectedBookingDate.Date).OrderBy(r => r.StartsAt).ToList();
@@ -577,6 +589,10 @@ public partial class MainViewModel : ViewModelBase
         Tariffs.ReplaceWith(TariffRecords.Where(t => !t.IsArchived));
         ApplyTariffFilter();
         HistorySessions.ReplaceWith(_repository.GetCompletedSessions());
+        OnPropertyChanged(nameof(SessionsLast30Days));
+        OnPropertyChanged(nameof(AverageSessionDurationText));
+        OnPropertyChanged(nameof(TopGameText));
+        OnPropertyChanged(nameof(ReturningClientShareText));
         RefreshOccupancyHeatmap();
         RefreshAccruedAmount();
         Notifications.ReplaceWith(_repository.GetNotifications());
@@ -590,6 +606,7 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(FreeSegmentWidth));
         OnPropertyChanged(nameof(ReservedSegmentWidth));
         OnPropertyChanged(nameof(ComputerCount));
+        OnPropertyChanged(nameof(IsSetupNeeded));
         OnPropertyChanged(nameof(HasNoComputers));
         OnPropertyChanged(nameof(ComputerArchiveToggleText));
         OnPropertyChanged(nameof(ClientArchiveToggleText));

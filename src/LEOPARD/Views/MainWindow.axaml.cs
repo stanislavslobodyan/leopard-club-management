@@ -178,5 +178,47 @@ public partial class MainWindow : Window
 
         viewModel.SelectedPage = "Сеанси";
     }
+
+    private void Window_KeyDown(object? sender, KeyEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || !e.KeyModifiers.HasFlag(KeyModifiers.Control))
+            return;
+
+        if (e.Key == Key.K)
+        {
+            var search = this.FindControl<TextBox>("GlobalSearch");
+            if (search?.IsVisible == true)
+            {
+                search.Focus();
+                e.Handled = true;
+            }
+            return;
+        }
+
+        if (e.Key == Key.N)
+        {
+            viewModel.StartSessionCommand.Execute(null);
+            e.Handled = true;
+            return;
+        }
+
+        var page = e.Key switch
+        {
+            Key.D1 or Key.NumPad1 => "Огляд",
+            Key.D2 or Key.NumPad2 => "Сеанси",
+            Key.D3 or Key.NumPad3 => "Бронювання",
+            Key.D4 or Key.NumPad4 => "Комп’ютери",
+            Key.D5 or Key.NumPad5 => "Клієнти",
+            Key.D6 or Key.NumPad6 => "Тарифи",
+            Key.D7 or Key.NumPad7 => "Історія",
+            Key.D8 or Key.NumPad8 => "Аналітика",
+            _ => null
+        };
+        if (page is not null)
+        {
+            viewModel.SelectedPage = page;
+            e.Handled = true;
+        }
+    }
 }
 
