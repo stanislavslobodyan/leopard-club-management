@@ -4,6 +4,9 @@ using Avalonia.Interactivity;
 using LEOPARD.ViewModels;
 using LEOPARD.Models;
 using LEOPARD.Services;
+using Avalonia.Platform.Storage;
+using System.Globalization;
+using System.Text;
 
 namespace LEOPARD.Views;
 
@@ -59,6 +62,36 @@ public partial class MainWindow : Window
         if (DataContext is MainViewModel viewModel && viewModel.CanManageRecords)
             await new AuditLogWindow().ShowDialog(this);
     }
+
+    private async void ExportHistory_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel) return;
+        var csv = new FilePickerFileType("CSV") { Patterns = new[] { "*.csv" }, MimeTypes = new[] { "text/csv" } };
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Експорт історії сеансів",
+            SuggestedFileName = $"LEOPARD-history-{DateTime.Today:yyyy-MM-dd}.csv",
+            DefaultExtension = "csv",
+            FileTypeChoices = new[] { csv }
+        });
+        if (file is null) return;
+
+        var builder = new StringBuilder();
+        builder.AppendLine("Дата завершення;Клієнт;ПК;Гра;Тариф;Тривалість, хв;Нараховано, грн;Бали");
+        foreach (var item in viewModel.HistorySessions)
+        {
+            var fields = new[] { item.EndedAt.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture), item.ClientName,
+                item.ComputerLabel, item.Game, item.TariffName, item.DurationMinutes.ToString(CultureInfo.InvariantCulture),
+                item.AccruedAmount.ToString("0.00", CultureInfo.InvariantCulture), item.PointsAwarded.ToString(CultureInfo.InvariantCulture) };
+            builder.AppendLine(string.Join(';', fields.Select(CsvEscape)));
+        }
+        await using var stream = await file.OpenWriteAsync();
+        await using var writer = new StreamWriter(stream, new UTF8Encoding(true));
+        await writer.WriteAsync(builder.ToString());
+        viewModel.StatusMessage = $"Експортовано {viewModel.HistorySessions.Count} сеансів у CSV.";
+    }
+
+    private static string CsvEscape(string value) => $"\"{value.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ")}\"";
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
