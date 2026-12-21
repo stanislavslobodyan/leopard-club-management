@@ -40,6 +40,7 @@ public sealed class EmployeeAccountsWindow : Window
     {
         if (_role.SelectedItem?.ToString() == "Власник" && _current.Role != "Власник") { _message.Text = "Лише власник може створити іншого власника."; return; }
         if (!_service.Add(_username.Text ?? "", _name.Text ?? "", _password.Text ?? "", _role.SelectedItem?.ToString() ?? "", out var error)) { _message.Text = error; return; }
+        AuditLogService.Record(_current.DisplayName, _current.Role, "Створення працівника", $"{_name.Text?.Trim()} · {_role.SelectedItem}");
         _username.Text = _name.Text = _password.Text = ""; _message.Text = "Обліковий запис створено."; _message.Foreground = Brush("#C7F36B"); RefreshList();
     }
 
@@ -53,7 +54,12 @@ public sealed class EmployeeAccountsWindow : Window
             if (account.Username != _current.Username && (account.Role != "Власник" || _current.Role == "Власник"))
             {
                 var toggle = new Button { Content = account.IsActive ? "Вимкнути" : "Увімкнути", Margin = new Thickness(8, 0) };
-                toggle.Click += (_, _) => { _service.SetActive(account.Username, !account.IsActive); RefreshList(); };
+                toggle.Click += (_, _) =>
+                {
+                    if (_service.SetActive(account.Username, !account.IsActive))
+                        AuditLogService.Record(_current.DisplayName, _current.Role, account.IsActive ? "Деактивація працівника" : "Активація працівника", $"{account.DisplayName} · {account.Username}");
+                    RefreshList();
+                };
                 Grid.SetColumn(toggle, 1); row.Children.Add(toggle);
             }
             _list.Children.Add(new Border { Background = Brush("#11161E"), CornerRadius = new CornerRadius(6), Padding = new Thickness(9), Child = row });

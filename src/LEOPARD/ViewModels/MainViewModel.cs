@@ -776,6 +776,7 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
         Refresh();
+        Audit("Архівація ПК", $"{computer.ComputerLabel}: {(computer.IsArchived ? "відновлено" : "архівовано")}");
         StatusMessage = computer.IsArchived ? $"{computer.ComputerLabel} повернуто з архіву." : $"{computer.ComputerLabel} переміщено до архіву.";
     }
 
@@ -793,6 +794,7 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
         Refresh();
+        Audit("Архівація клієнта", $"{client.Name}: {(client.IsArchived ? "відновлено" : "архівовано")}");
         StatusMessage = client.IsArchived ? $"Клієнта «{client.Name}» повернуто з архіву." : $"Клієнта «{client.Name}» переміщено до архіву.";
     }
 
@@ -810,6 +812,7 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
         Refresh();
+        Audit("Архівація тарифу", $"{tariff.Name}: {(tariff.IsArchived ? "відновлено" : "архівовано")}");
         StatusMessage = tariff.IsArchived ? $"Тариф «{tariff.Name}» повернуто з архіву." : $"Тариф «{tariff.Name}» переміщено до архіву.";
     }
 
@@ -860,6 +863,7 @@ public partial class MainViewModel : ViewModelBase
         if (!saved) { ComputerFormError = "Перевірте поля. Назва ПК має бути унікальною."; return; }
         IsComputerDialogOpen = false;
         EditingComputerId = null;
+        Audit(editing is null ? "Додавання ПК" : "Редагування ПК", NewComputerLabel.Trim());
         Refresh();
         StatusMessage = editing is null
             ? $"Робоче місце {NewComputerLabel.Trim()} додано до обліку."
@@ -917,6 +921,7 @@ public partial class MainViewModel : ViewModelBase
         if (!saved) { TariffFormError = "Вкажіть назву тарифу; тариф із такою назвою вже існує."; return; }
         IsTariffDialogOpen = false;
         EditingTariffId = null;
+        Audit(editing is null ? "Додавання тарифу" : "Редагування тарифу", NewTariffName.Trim());
         Refresh();
         StatusMessage = editing is null ? $"Тариф «{NewTariffName.Trim()}» додано." : $"Зміни тарифу «{NewTariffName.Trim()}» збережено.";
     }
@@ -1002,7 +1007,9 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void CancelReservation(int id)
     {
+        var reservation = Reservations.FirstOrDefault(item => item.Id == id);
         _repository.CancelReservation(id);
+        if (reservation is not null) Audit("Скасування бронювання", $"{reservation.ClientName} · {reservation.ComputerLabel} · {reservation.StartText}");
         Refresh();
         StatusMessage = "Бронювання скасовано.";
     }
@@ -1051,6 +1058,7 @@ public partial class MainViewModel : ViewModelBase
         }
 
         IsStartDialogOpen = false;
+        Audit("Початок сеансу", $"{SelectedComputer.ComputerLabel} · {SelectedClient.Name} · {SelectedGame} · {SelectedDuration.DisplayText}");
         StatusMessage = $"Сеанс на {SelectedComputer.ComputerLabel} запущено на {SelectedDuration.DisplayText.ToLowerInvariant()}.";
         SelectedPage = "Огляд";
         Refresh();
@@ -1123,6 +1131,7 @@ public partial class MainViewModel : ViewModelBase
 
         IsNewClientDialogOpen = false;
         EditingClientId = null;
+        Audit(editing is null ? "Додавання клієнта" : "Редагування клієнта", NewClientName.Trim());
         ClientFilterText = "";
         Refresh();
         SelectedClient = Clients.FirstOrDefault(client => client.Id == id);
@@ -1163,6 +1172,8 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private void ShowHistory() => SelectedPage = "Історія";
     [RelayCommand] private void ShowAnalytics() => SelectedPage = "Аналітика";
     [RelayCommand] private void ShowSettings() => SelectedPage = "Налаштування";
+
+    private void Audit(string action, string details) => AuditLogService.Record(_employee.DisplayName, _employee.Role, action, details);
     [RelayCommand] private void ToggleNotifications() => IsNotificationPanelOpen = !IsNotificationPanelOpen;
     [RelayCommand] private void RefreshData() { Refresh(); StatusMessage = "Дані оновлено."; }
 }

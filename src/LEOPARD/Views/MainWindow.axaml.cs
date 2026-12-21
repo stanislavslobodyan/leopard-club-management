@@ -3,6 +3,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using LEOPARD.ViewModels;
 using LEOPARD.Models;
+using LEOPARD.Services;
 
 namespace LEOPARD.Views;
 
@@ -47,7 +48,16 @@ public partial class MainWindow : Window
         var login = new EmployeeLoginWindow();
         await login.ShowDialog(this);
         if (login.SignedInAccount is not null)
+        {
+            AuditLogService.Record(login.SignedInAccount.DisplayName, login.SignedInAccount.Role, "Зміна працівника", "Робочий простір відкрито під іншим обліковим записом.");
             DataContext = new MainViewModel(login.SignedInAccount);
+        }
+    }
+
+    private async void AuditLog_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && viewModel.CanManageRecords)
+            await new AuditLogWindow().ShowDialog(this);
     }
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
