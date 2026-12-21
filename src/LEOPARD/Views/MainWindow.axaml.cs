@@ -42,6 +42,14 @@ public partial class MainWindow : Window
             await new ClientTimelineWindow(client, viewModel.GetClientTimeline(client.Id), viewModel.GetClientNextReservation(client)).ShowDialog(this);
     }
 
+    private async void SwitchEmployee_Click(object? sender, RoutedEventArgs e)
+    {
+        var login = new EmployeeLoginWindow();
+        await login.ShowDialog(this);
+        if (login.SignedInAccount is not null)
+            DataContext = new MainViewModel(login.SignedInAccount);
+    }
+
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && ReferenceEquals(e.Source, sender))
