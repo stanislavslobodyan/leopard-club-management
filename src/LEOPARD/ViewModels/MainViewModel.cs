@@ -79,6 +79,7 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<ClubNotification> Notifications { get; } = [];
     public ObservableCollection<OccupancyBarViewModel> HourlyOccupancy { get; } = [];
     public ObservableCollection<HeatmapDayViewModel> OccupancyHeatmap { get; } = [];
+    public ObservableCollection<UpcomingBirthdayViewModel> UpcomingBirthdays { get; } = [];
     public ObservableCollection<string> FilterOptions { get; }
     public string EmployeeDisplayName => _employee.DisplayName;
     public string EmployeeRole => _employee.Role;
@@ -203,6 +204,7 @@ public partial class MainViewModel : ViewModelBase
     public string ClientEmptyStateText => ShowArchivedClients ? "Архів клієнтів порожній." : "Клієнтів за цим запитом не знайдено.";
     public string TariffEmptyStateText => ShowArchivedTariffs ? "Архів тарифів порожній." : "Активних тарифів поки немає.";
     public bool HasNoReservations => Reservations.Count == 0;
+    public bool HasUpcomingBirthdays => UpcomingBirthdays.Count > 0;
     public int ReservationsAttendedCount => Reservations.Count(item => item.Status == "Відвідав");
     public int ReservationsNoShowCount => Reservations.Count(item => item.Status == "Не з’явився");
     public bool HasClientFormError => !string.IsNullOrWhiteSpace(NewClientErrorMessage);
@@ -540,6 +542,8 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoUpcomingReservation));
         ClientRecords.ReplaceWith(_repository.GetClients(includeArchived: true));
         Clients.ReplaceWith(ClientRecords.Where(c => !c.IsArchived));
+        UpcomingBirthdays.ReplaceWith(BuildUpcomingBirthdays());
+        OnPropertyChanged(nameof(HasUpcomingBirthdays));
         _visitsThisMonth = _repository.GetVisitsForMonth(DateTime.Today);
         ApplyClientFilter();
         TariffRecords.ReplaceWith(_repository.GetTariffs(includeArchived: true));
@@ -590,6 +594,26 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoUpcomingReservation));
         OnPropertyChanged(nameof(HasUrgentSessions));
         OnPropertyChanged(nameof(SessionAttentionText));
+    }
+
+    private IReadOnlyList<UpcomingBirthdayViewModel> BuildUpcomingBirthdays()
+    {
+        var today = DateTime.Today;
+        var result = new List<UpcomingBirthdayViewModel>();
+        foreach (var client in Clients)
+        {
+            if (!DateTime.TryParse(client.BirthDate, CultureInfo.InvariantCulture, DateTimeStyles.None, out var birth)) continue;
+            var day = Math.Min(birth.Day, DateTime.DaysInMonth(today.Year, birth.Month));
+            var next = new DateTime(today.Year, birth.Month, day);
+            if (next < today)
+            {
+                var year = today.Year + 1;
+                next = new DateTime(year, birth.Month, Math.Min(birth.Day, DateTime.DaysInMonth(year, birth.Month)));
+            }
+            var days = (next - today).Days;
+            if (days <= 7) result.Add(new UpcomingBirthdayViewModel(client.Name, client.FavoriteGame, next, days));
+        }
+        return result.OrderBy(item => item.DaysUntil).ThenBy(item => item.ClientName, StringComparer.CurrentCultureIgnoreCase).ToArray();
     }
 
     private void RefreshOccupancyHeatmap()
