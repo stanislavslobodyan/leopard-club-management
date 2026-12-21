@@ -23,6 +23,8 @@ public interface IClubRepository
     int AddClient(string name, string phone, string email, string? birthDate, decimal accountBalance, string note, string favoriteGame = "Інша гра");
     bool UpdateClient(int id, string name, string phone, string email, string? birthDate, decimal accountBalance, string note);
     bool SetClientArchived(int id, bool archived);
+    bool AdjustClientBalance(int clientId, decimal amount, string note, string employee);
+    IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTransactions(int clientId);
     IReadOnlyList<HistorySessionCard> GetCompletedSessions();
     decimal GetAccruedAmountForDate(DateTime date);
     IReadOnlyList<ClubNotification> GetNotifications();

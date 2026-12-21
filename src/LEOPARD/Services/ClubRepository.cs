@@ -39,6 +39,7 @@ public sealed class ClubRepository : IClubRepository
             CREATE TABLE IF NOT EXISTS Tariffs(Id INTEGER PRIMARY KEY, Name TEXT NOT NULL, Description TEXT NOT NULL, PricePerHour REAL NOT NULL, Badge TEXT NOT NULL, DurationMinutes INTEGER NOT NULL DEFAULT 60, PackagePrice REAL NULL, Availability TEXT NOT NULL DEFAULT 'Увесь день · усі комп’ютери', IsArchived INTEGER NOT NULL DEFAULT 0);
             CREATE TABLE IF NOT EXISTS Sessions(Id INTEGER PRIMARY KEY, ComputerId INTEGER NOT NULL REFERENCES Computers, ClientId INTEGER NOT NULL REFERENCES Clients, Game TEXT NOT NULL, TariffId INTEGER NOT NULL REFERENCES Tariffs, StartedAt TEXT NOT NULL, PlannedEnd TEXT NOT NULL, EndedAt TEXT NULL, PointsAwarded INTEGER NOT NULL DEFAULT 0, ChargeAmount REAL NULL, HourlyRateSnapshot REAL NULL);
             CREATE TABLE IF NOT EXISTS Reservations(Id INTEGER PRIMARY KEY, ComputerId INTEGER NOT NULL REFERENCES Computers, ClientId INTEGER NOT NULL REFERENCES Clients, StartsAt TEXT NOT NULL, DurationMinutes INTEGER NOT NULL, Status TEXT NOT NULL, Note TEXT NOT NULL DEFAULT '');
+            CREATE TABLE IF NOT EXISTS ClientBalanceTransactions(Id INTEGER PRIMARY KEY, ClientId INTEGER NOT NULL REFERENCES Clients, OccurredAt TEXT NOT NULL, Amount REAL NOT NULL, BalanceAfter REAL NOT NULL, Employee TEXT NOT NULL, Note TEXT NOT NULL DEFAULT '');
             CREATE TABLE IF NOT EXISTS Notifications(Id INTEGER PRIMARY KEY, SessionId INTEGER NOT NULL REFERENCES Sessions, Kind TEXT NOT NULL, Title TEXT NOT NULL, Message TEXT NOT NULL, CreatedAt TEXT NOT NULL, IsRead INTEGER NOT NULL DEFAULT 0, UNIQUE(SessionId,Kind));
             """;
         command.ExecuteNonQuery();
@@ -482,6 +483,49 @@ public sealed class ClubRepository : IClubRepository
         cmd.Parameters.AddWithValue("$archived", archived ? 1 : 0);
         cmd.Parameters.AddWithValue("$id", id);
         return cmd.ExecuteNonQuery() == 1;
+    }
+
+    public bool AdjustClientBalance(int clientId, decimal amount, string note, string employee)
+    {
+        if (amount == 0) return false;
+        using var db = Open(); using var tx = db.BeginTransaction();
+        decimal current;
+        using (var read = db.CreateCommand())
+        {
+            read.Transaction = tx; read.CommandText = "SELECT AccountBalance FROM Clients WHERE Id=$id AND IsArchived=0;";
+            read.Parameters.AddWithValue("$id", clientId);
+            var value = read.ExecuteScalar();
+            if (value is null or DBNull) { tx.Rollback(); return false; }
+            current = Convert.ToDecimal(value, CultureInfo.InvariantCulture);
+        }
+        var next = current + amount;
+        if (next < 0) { tx.Rollback(); return false; }
+        using (var update = db.CreateCommand())
+        {
+            update.Transaction = tx; update.CommandText = "UPDATE Clients SET AccountBalance=$balance WHERE Id=$id AND IsArchived=0;";
+            update.Parameters.AddWithValue("$balance", next); update.Parameters.AddWithValue("$id", clientId);
+            if (update.ExecuteNonQuery() != 1) { tx.Rollback(); return false; }
+        }
+        using (var insert = db.CreateCommand())
+        {
+            insert.Transaction = tx;
+            insert.CommandText = "INSERT INTO ClientBalanceTransactions(ClientId,OccurredAt,Amount,BalanceAfter,Employee,Note) VALUES($client,$at,$amount,$balance,$employee,$note);";
+            insert.Parameters.AddWithValue("$client", clientId); insert.Parameters.AddWithValue("$at", DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
+            insert.Parameters.AddWithValue("$amount", amount); insert.Parameters.AddWithValue("$balance", next);
+            insert.Parameters.AddWithValue("$employee", employee); insert.Parameters.AddWithValue("$note", note.Trim());
+            insert.ExecuteNonQuery();
+        }
+        tx.Commit(); return true;
+    }
+
+    public IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTransactions(int clientId)
+    {
+        using var db = Open(); using var cmd = db.CreateCommand();
+        cmd.CommandText = "SELECT Id,OccurredAt,Amount,BalanceAfter,Employee,Note FROM ClientBalanceTransactions WHERE ClientId=$client ORDER BY OccurredAt DESC,Id DESC LIMIT 100;";
+        cmd.Parameters.AddWithValue("$client", clientId);
+        using var reader = cmd.ExecuteReader(); var items = new List<ClientBalanceTransaction>();
+        while (reader.Read()) items.Add(new ClientBalanceTransaction(reader.GetInt32(0), DateTime.Parse(reader.GetString(1), CultureInfo.InvariantCulture), Convert.ToDecimal(reader.GetDouble(2)), Convert.ToDecimal(reader.GetDouble(3)), reader.GetString(4), reader.GetString(5)));
+        return items;
     }
 
     public IReadOnlyList<HistorySessionCard> GetCompletedSessions()

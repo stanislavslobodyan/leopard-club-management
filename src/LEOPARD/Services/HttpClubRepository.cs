@@ -58,6 +58,8 @@ public sealed class HttpClubRepository : IClubRepository
     public bool UpdateClient(int id, string name, string phone, string email, string? birthDate, decimal accountBalance, string note) =>
         Succeeded(Send(HttpMethod.Put, $"api/clients/{id}", new ClientRequest(name, phone, email, birthDate, accountBalance, note)));
     public bool SetClientArchived(int id, bool archived) => Succeeded(Send(HttpMethod.Patch, $"api/clients/{id}/archive", new ArchiveRequest(archived)));
+    public bool AdjustClientBalance(int clientId, decimal amount, string note, string employee) => false;
+    public IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTransactions(int clientId) => [];
     public int AddTariff(string name, string description, int durationMinutes, decimal packagePrice, string availability, string badge) =>
         CreateId("api/tariffs", new TariffRequest(name, description, durationMinutes, packagePrice, availability, badge));
     public bool UpdateTariff(int id, string name, string description, int durationMinutes, decimal packagePrice, string availability, string badge) =>

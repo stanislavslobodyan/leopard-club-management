@@ -110,6 +110,13 @@ public sealed record HistorySessionCard(
     public string PointsText => $"+{PointsAwarded} балів";
 }
 
+public sealed record ClientBalanceTransaction(int Id, DateTime At, decimal Amount, decimal BalanceAfter, string Employee, string Note)
+{
+    public string AmountText => $"{(Amount >= 0 ? "+" : "")}{Amount.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴";
+    public string BalanceText => $"Залишок {BalanceAfter.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴";
+    public string AtText => At.ToString("dd.MM.yyyy HH:mm");
+}
+
 public sealed record ClubNotification(
     int Id,
     string Title,

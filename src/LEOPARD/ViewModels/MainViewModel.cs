@@ -87,8 +87,23 @@ public partial class MainViewModel : ViewModelBase
     public bool CanManageEmployees => CanManageRecords;
     public bool CanBackupLocalDatabase => !_isRemoteRepository;
     public bool CanResolveReservations => !_isRemoteRepository;
+    public bool CanManageBalances => CanManageRecords && !_isRemoteRepository;
     public IReadOnlyList<HistorySessionCard> GetClientTimeline(int clientId) => HistorySessions.Where(item => item.ClientId == clientId).ToList();
     public ReservationCard? GetClientNextReservation(ClientCard client) => Reservations.Where(item => item.ClientName == client.Name && item.StartsAt >= DateTime.Now).OrderBy(item => item.StartsAt).FirstOrDefault();
+    public IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTimeline(int clientId) => _repository.GetClientBalanceTransactions(clientId);
+    public bool AdjustClientBalance(int clientId, decimal amount, string note)
+    {
+        if (!CanManageBalances) return false;
+        if (!_repository.AdjustClientBalance(clientId, amount, note, _employee.DisplayName))
+        {
+            StatusMessage = amount < 0 ? "Списання перевищує поточний баланс або запис недоступний." : "Не вдалося змінити баланс клієнта.";
+            return false;
+        }
+        Audit("Зміна балансу клієнта", $"{ClientRecords.FirstOrDefault(item => item.Id == clientId)?.Name}: {amount.ToString("0.00", CultureInfo.InvariantCulture)} грн · {note.Trim()}");
+        Refresh();
+        StatusMessage = amount > 0 ? "Баланс клієнта поповнено." : "Суму списано з балансу клієнта.";
+        return true;
+    }
     public ObservableCollection<string> GameOptions { get; } =
         ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =

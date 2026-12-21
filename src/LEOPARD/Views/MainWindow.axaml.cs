@@ -43,7 +43,14 @@ public partial class MainWindow : Window
     private async void ClientTimeline_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is Button { DataContext: ClientCard client } && DataContext is MainViewModel viewModel)
-            await new ClientTimelineWindow(client, viewModel.GetClientTimeline(client.Id), viewModel.GetClientNextReservation(client)).ShowDialog(this);
+            await new ClientTimelineWindow(client, viewModel.GetClientTimeline(client.Id), viewModel.GetClientBalanceTimeline(client.Id), viewModel.GetClientNextReservation(client)).ShowDialog(this);
+    }
+
+    private async void AdjustClientBalance_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ClientCard client } || DataContext is not MainViewModel viewModel || !viewModel.CanManageBalances) return;
+        var result = await new ClientBalanceWindow(client.Name, client.AccountBalance).ShowDialog<BalanceAdjustment?>(this);
+        if (result is not null) viewModel.AdjustClientBalance(client.Id, result.Amount, result.Note);
     }
 
     private async void SwitchEmployee_Click(object? sender, RoutedEventArgs e)
