@@ -120,7 +120,7 @@ public partial class MainViewModel : ViewModelBase
         return (added, skipped);
     }
     public ObservableCollection<string> GameOptions { get; } =
-        ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
+        ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "War Thunder", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =
         [new(15, "15 хвилин"), new(30, "30 хвилин"), new(60, "1 година"), new(90, "1 год 30 хв"),
          new(120, "2 години"), new(180, "3 години")];
