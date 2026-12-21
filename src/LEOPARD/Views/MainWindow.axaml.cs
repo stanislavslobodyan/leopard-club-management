@@ -53,6 +53,12 @@ public partial class MainWindow : Window
         if (result is not null) viewModel.AdjustClientBalance(client.Id, result.Amount, result.Note);
     }
 
+    private async void OpenRevenueReport_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+            await new RevenueReportWindow(viewModel).ShowDialog(this);
+    }
+
     private async void SwitchEmployee_Click(object? sender, RoutedEventArgs e)
     {
         var login = new EmployeeLoginWindow();

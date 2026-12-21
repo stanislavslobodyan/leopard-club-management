@@ -104,6 +104,7 @@ public partial class MainViewModel : ViewModelBase
         StatusMessage = amount > 0 ? "Баланс клієнта поповнено." : "Суму списано з балансу клієнта.";
         return true;
     }
+    public decimal GetAccruedForDate(DateTime date) => _repository.GetAccruedAmountForDate(date);
     public ObservableCollection<string> GameOptions { get; } =
         ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =
