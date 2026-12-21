@@ -50,17 +50,22 @@ public sealed record ComputerCard(
     public string ActiveClientName { get; init; } = "";
     public string ActiveGame { get; init; } = "";
     public string ActiveRemainingText { get; init; } = "";
+    public bool IsInMaintenance { get; init; }
+    public string MaintenanceReason { get; init; } = "";
+    public string MaintenanceActionText => IsInMaintenance ? "✓" : "⚒";
+    public string MaintenanceActionTooltip => IsInMaintenance ? "Повернути ПК у зал" : "На технічне обслуговування";
     public bool HasActiveSession => !string.IsNullOrWhiteSpace(ActiveClientName);
     public bool HasNoActiveSession => !HasActiveSession;
     public bool IsArchived { get; init; }
     public bool CanEdit => !IsArchived;
     public string ArchiveActionText => IsArchived ? "↶" : "▱";
     public string ArchiveActionTooltip => IsArchived ? "Повернути з архіву" : "Архівувати ПК";
-    public string ManagementStatusText => IsArchived ? "В архіві" : Status;
+    public string ManagementStatusText => IsArchived ? "В архіві" : IsInMaintenance ? "Обслуговування" : Status;
     public string ManagementStatusColor => IsArchived ? "#E08B62" : StatusColor;
     public string StatusColor => Status switch
     {
         "Активний" => "#D6EF55",
+        "Обслуговування" => "#E08B62",
         "Заброньований" => "#D6EF55",
         _ => "#9FE2B2"
     };
@@ -90,6 +95,7 @@ public sealed record ClientCard(
     public string ManagementStatusColor => IsArchived ? "#E08B62" : "#9FE2B2";
     public string VisitsText => $"Візитів: {Visits}";
     public string LoyaltyText => $"Бали: {LoyaltyPoints}";
+    public bool HasLoyaltyPoints => LoyaltyPoints > 0;
     public string AccountBalanceText => AccountBalance.ToString("N0", CultureInfo.GetCultureInfo("uk-UA")) + " ₴";
     public string LastVisitText => LastVisit?.ToString("dd.MM.yyyy", CultureInfo.GetCultureInfo("uk-UA")) ?? "Ще без сеансів";
     public string StatusText => Visits > 0 ? "Постійний" : "Новий";

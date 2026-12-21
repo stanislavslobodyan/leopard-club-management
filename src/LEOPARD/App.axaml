@@ -4,6 +4,12 @@
              xmlns:local="using:LEOPARD"
              RequestedThemeVariant="Dark">
 
+    <Application.Resources>
+        <ResourceDictionary>
+            <SolidColorBrush x:Key="ClubAccent" Color="#D6EF55" />
+        </ResourceDictionary>
+    </Application.Resources>
+
     <Application.DataTemplates>
         <local:ViewLocator />
     </Application.DataTemplates>
@@ -76,7 +82,7 @@
             <Setter Property="FontWeight" Value="SemiBold" />
         </Style>
         <Style Selector="Button.primary">
-            <Setter Property="Background" Value="#D6EF55" />
+            <Setter Property="Background" Value="{DynamicResource ClubAccent}" />
             <Setter Property="Foreground" Value="#1C2408" />
             <Setter Property="BorderThickness" Value="0" />
         </Style>

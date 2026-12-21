@@ -13,6 +13,7 @@ namespace LEOPARD.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     private readonly IClubRepository _repository;
+    private readonly LocalClubFeaturesService? _localFeatures;
     private readonly DispatcherTimer _clock;
     private IReadOnlyList<ClubSession> _sessionCache = [];
     private bool _returnToStartAfterClient;
@@ -30,8 +31,11 @@ public partial class MainViewModel : ViewModelBase
         var serverUrl = Environment.GetEnvironmentVariable("LEOPARD_API_URL");
         _isRemoteRepository = !string.IsNullOrWhiteSpace(serverUrl);
         _repository = _isRemoteRepository ? new HttpClubRepository(serverUrl!) : new ClubRepository();
+        _localFeatures = _isRemoteRepository ? null : new LocalClubFeaturesService();
+        AccentColor = _localFeatures?.GetPreference("accent", "#D6EF55") ?? "#D6EF55";
         FilterOptions = new ObservableCollection<string> { "Усі", "Активні", "Менше 15 хв", "Потрібна увага" };
         Refresh();
+        ApplyAccent(AccentColor);
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _clock.Tick += (_, _) =>
         {
@@ -58,17 +62,25 @@ public partial class MainViewModel : ViewModelBase
             OnPropertyChanged(nameof(SessionAttentionText));
             OnPropertyChanged(nameof(SessionStartTimeText));
             OnPropertyChanged(nameof(SessionEndTimeText));
+            OnPropertyChanged(nameof(HasReservationReminder));
+            OnPropertyChanged(nameof(ReservationReminderText));
             RefreshHourlyOccupancy();
         };
         _clock.Start();
     }
 
     public ObservableCollection<SessionCardViewModel> ActiveSessions { get; } = [];
+    public LocalClubFeaturesService? LocalFeatures => _localFeatures;
+    public bool SupportsLocalFeatures => _localFeatures is not null;
+    public ClubShift? CurrentShift => _localFeatures?.GetCurrentShift();
+    public string ShiftButtonText => CurrentShift is null ? "Зміна" : "Зміна · відкрита";
+    [ObservableProperty] private string accentColor = "#D6EF55";
     public ObservableCollection<ComputerCard> Computers { get; } = [];
     public ObservableCollection<ComputerCard> ComputerRecords { get; } = [];
     public ObservableCollection<ComputerCard> VisibleComputers { get; } = [];
     public ObservableCollection<ComputerCard> AvailableComputers { get; } = [];
     public ObservableCollection<ReservationCard> Reservations { get; } = [];
+    public ObservableCollection<BookingDayViewModel> BookingWeek { get; } = [];
     public ObservableCollection<ClientCard> Clients { get; } = [];
     public ObservableCollection<ClientCard> ClientRecords { get; } = [];
     public ObservableCollection<ClientCard> VisibleClients { get; } = [];
@@ -93,6 +105,31 @@ public partial class MainViewModel : ViewModelBase
     public IReadOnlyList<HistorySessionCard> GetClientTimeline(int clientId) => HistorySessions.Where(item => item.ClientId == clientId).ToList();
     public ReservationCard? GetClientNextReservation(ClientCard client) => Reservations.Where(item => item.ClientName == client.Name && item.StartsAt >= DateTime.Now).OrderBy(item => item.StartsAt).FirstOrDefault();
     public IReadOnlyList<ClientBalanceTransaction> GetClientBalanceTimeline(int clientId) => _repository.GetClientBalanceTransactions(clientId);
+    public bool RedeemLoyaltyPoints(int clientId, int points, string note)
+    {
+        if (!CanManageRecords || _localFeatures is null) return false;
+        var client = ClientRecords.FirstOrDefault(item => item.Id == clientId);
+        if (client is null || !_localFeatures.RedeemPoints(clientId, points, _employee.DisplayName, note)) return false;
+        Audit("Обмін бонусів", $"{client.Name}: списано {points} балів · {note}");
+        Refresh();
+        StatusMessage = $"Списано {points} бонусних балів клієнта «{client.Name}».";
+        return true;
+    }
+
+    public void SetAccent(string color)
+    {
+        if (color is not ("#D6EF55" or "#55E6D0" or "#FF9D66")) return;
+        AccentColor = color;
+        _localFeatures?.SetPreference("accent", color);
+        ApplyAccent(color);
+        Audit("Зміна оформлення", $"Акцентний колір {color}");
+    }
+
+    private static void ApplyAccent(string color)
+    {
+        if (Application.Current is { } app)
+            app.Resources["ClubAccent"] = Avalonia.Media.Brush.Parse(color);
+    }
     public bool AdjustClientBalance(int clientId, decimal amount, string note)
     {
         if (!CanManageBalances) return false;
@@ -177,6 +214,14 @@ public partial class MainViewModel : ViewModelBase
     public ReservationCard? NextReservation => Reservations.Where(r => r.StartsAt >= DateTime.Now).OrderBy(r => r.StartsAt).FirstOrDefault();
     public IReadOnlyList<ReservationCard> ReservationsForSelectedDay => Reservations.Where(r => r.StartsAt.Date == SelectedBookingDate.Date).OrderBy(r => r.StartsAt).ToList();
     public string SelectedBookingDateText => SelectedBookingDate.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("uk-UA"));
+    public string SelectedBookingWeekText
+    {
+        get
+        {
+            var start = SelectedBookingDate.Date.AddDays(-((int)SelectedBookingDate.DayOfWeek + 6) % 7);
+            return $"{start:dd.MM} — {start.AddDays(6):dd.MM.yyyy}";
+        }
+    }
     public int SelectedDayReservationCount => ReservationsForSelectedDay.Count;
     public bool HasNoReservationsForSelectedDay => ReservationsForSelectedDay.Count == 0;
     public string ReservationEndTimeText => TimeSpan.TryParseExact(NewReservationTime.Trim(), @"hh\:mm", CultureInfo.InvariantCulture, out var start) && SelectedReservationDuration is not null
@@ -196,6 +241,19 @@ public partial class MainViewModel : ViewModelBase
     }
     public bool HasUpcomingReservation => NextReservation is not null;
     public bool HasNoUpcomingReservation => NextReservation is null;
+    public ReservationCard? ReservationStartingSoon => Reservations.Where(r => r.StartsAt >= DateTime.Now && r.StartsAt <= DateTime.Now.AddHours(2)).OrderBy(r => r.StartsAt).FirstOrDefault();
+    public bool HasReservationReminder => ReservationStartingSoon is not null;
+    public string ReservationReminderText
+    {
+        get
+        {
+            var reservation = ReservationStartingSoon;
+            if (reservation is null) return "";
+            var minutes = Math.Max(0, (int)Math.Ceiling((reservation.StartsAt - DateTime.Now).TotalMinutes));
+            var time = minutes == 0 ? "зараз" : $"через {minutes} хв";
+            return $"Нагадування · {time}: {reservation.ClientName} на {reservation.ComputerLabel} о {reservation.StartsAt:HH:mm}";
+        }
+    }
     public bool HasUrgentSessions => _sessionCache.Any(s => s.PlannedEnd - DateTime.Now <= TimeSpan.FromMinutes(30));
     public string SessionAttentionText
     {
@@ -513,6 +571,8 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(ReservationsForSelectedDay));
         OnPropertyChanged(nameof(SelectedDayReservationCount));
         OnPropertyChanged(nameof(HasNoReservationsForSelectedDay));
+        OnPropertyChanged(nameof(SelectedBookingWeekText));
+        RefreshBookingWeek();
     }
     partial void OnNewClientEmailChanged(string value) => OnClientFormValueChanged();
     partial void OnNewClientBalanceChanged(string value) => OnClientFormValueChanged();
@@ -554,6 +614,7 @@ public partial class MainViewModel : ViewModelBase
     private void Refresh()
     {
         _sessionCache = _repository.GetActiveSessions();
+        var maintenance = _localFeatures?.GetMaintenance() ?? new Dictionary<int, (string Reason, DateTime StartedAt, string Employee)>();
         ComputerRecords.ReplaceWith(_repository.GetComputers(includeArchived: true).Select(computer =>
         {
             var session = _sessionCache.FirstOrDefault(item => item.ComputerId == computer.Id);
@@ -561,16 +622,21 @@ public partial class MainViewModel : ViewModelBase
             var remainingText = minutesLeft >= 60
                 ? $"{minutesLeft / 60} год {minutesLeft % 60:00} хв"
                 : $"{minutesLeft} хв";
+            var inMaintenance = maintenance.TryGetValue(computer.Id, out var maintenanceInfo);
             return computer with
             {
                 ActiveClientName = session?.ClientName ?? "",
                 ActiveGame = session?.Game ?? "",
-                ActiveRemainingText = session is null ? "" : remainingText
+                ActiveRemainingText = session is null ? "" : remainingText,
+                IsInMaintenance = inMaintenance,
+                MaintenanceReason = inMaintenance ? maintenanceInfo.Reason : "",
+                Status = inMaintenance ? "Обслуговування" : computer.Status
             };
         }));
         Computers.ReplaceWith(ComputerRecords.Where(c => !c.IsArchived));
         AvailableComputers.ReplaceWith(Computers.Where(c => c.Status == "Вільний"));
         Reservations.ReplaceWith(_repository.GetReservations());
+        RefreshBookingWeek();
         OnPropertyChanged(nameof(ReservationsAttendedCount));
         OnPropertyChanged(nameof(ReservationsNoShowCount));
         OnPropertyChanged(nameof(ReservationsForSelectedDay));
@@ -579,6 +645,8 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(NextReservation));
         OnPropertyChanged(nameof(HasUpcomingReservation));
         OnPropertyChanged(nameof(HasNoUpcomingReservation));
+        OnPropertyChanged(nameof(HasReservationReminder));
+        OnPropertyChanged(nameof(ReservationReminderText));
         ClientRecords.ReplaceWith(_repository.GetClients(includeArchived: true));
         Clients.ReplaceWith(ClientRecords.Where(c => !c.IsArchived));
         UpcomingBirthdays.ReplaceWith(BuildUpcomingBirthdays());
@@ -596,6 +664,8 @@ public partial class MainViewModel : ViewModelBase
         RefreshOccupancyHeatmap();
         RefreshAccruedAmount();
         Notifications.ReplaceWith(_repository.GetNotifications());
+        OnPropertyChanged(nameof(CurrentShift));
+        OnPropertyChanged(nameof(ShiftButtonText));
         ApplyComputerFilter();
         ApplySessionFilter();
         RefreshHourlyOccupancy();
@@ -635,6 +705,8 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(NextReservation));
         OnPropertyChanged(nameof(HasUpcomingReservation));
         OnPropertyChanged(nameof(HasNoUpcomingReservation));
+        OnPropertyChanged(nameof(HasReservationReminder));
+        OnPropertyChanged(nameof(ReservationReminderText));
         OnPropertyChanged(nameof(HasUrgentSessions));
         OnPropertyChanged(nameof(SessionAttentionText));
     }
@@ -850,6 +922,23 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private void ToggleArchivedComputers() => ShowArchivedComputers = !ShowArchivedComputers;
     [RelayCommand] private void ToggleArchivedClients() => ShowArchivedClients = !ShowArchivedClients;
     [RelayCommand] private void ToggleArchivedTariffs() => ShowArchivedTariffs = !ShowArchivedTariffs;
+
+    [RelayCommand]
+    private void ToggleComputerMaintenance(int id)
+    {
+        if (!CanManageRecords || _localFeatures is null) return;
+        var computer = ComputerRecords.FirstOrDefault(item => item.Id == id);
+        if (computer is null || computer.IsArchived) return;
+        if (!computer.IsInMaintenance && computer.Status is "Активний" or "Заброньований")
+        {
+            StatusMessage = "Завершіть сеанс або бронювання перед технічним обслуговуванням ПК.";
+            return;
+        }
+        _localFeatures.SetMaintenance(id, !computer.IsInMaintenance, "Планове технічне обслуговування", _employee.DisplayName);
+        Audit(computer.IsInMaintenance ? "Завершення обслуговування ПК" : "Початок обслуговування ПК", computer.ComputerLabel);
+        Refresh();
+        StatusMessage = computer.IsInMaintenance ? $"{computer.ComputerLabel} повернуто в зал." : $"{computer.ComputerLabel} переведено на обслуговування.";
+    }
 
     [RelayCommand]
     private void ToggleComputerArchive(int id)
@@ -1092,6 +1181,19 @@ public partial class MainViewModel : ViewModelBase
 
     [RelayCommand] private void PreviousBookingDay() => SelectedBookingDate = SelectedBookingDate.AddDays(-1);
     [RelayCommand] private void NextBookingDay() => SelectedBookingDate = SelectedBookingDate.AddDays(1);
+    [RelayCommand] private void PreviousBookingWeek() => SelectedBookingDate = SelectedBookingDate.AddDays(-7);
+    [RelayCommand] private void NextBookingWeek() => SelectedBookingDate = SelectedBookingDate.AddDays(7);
+    [RelayCommand] private void SelectBookingDate(DateTime date) => SelectedBookingDate = date.Date;
+
+    private void RefreshBookingWeek()
+    {
+        var start = SelectedBookingDate.Date.AddDays(-((int)SelectedBookingDate.DayOfWeek + 6) % 7);
+        BookingWeek.ReplaceWith(Enumerable.Range(0, 7).Select(offset =>
+        {
+            var date = start.AddDays(offset);
+            return new BookingDayViewModel(date, Reservations.Where(item => item.StartsAt.Date == date).OrderBy(item => item.StartsAt).ToArray());
+        }));
+    }
 
     [RelayCommand]
     private void CancelReservation(int id)

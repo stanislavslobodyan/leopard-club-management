@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Layout;
 using Avalonia.Media;
 using LEOPARD.Models;
+using System.Globalization;
 
 namespace LEOPARD.Views;
 
@@ -30,6 +31,29 @@ public sealed class ClientTimelineWindow : Window
         AddMetric(stats, 0, "ВІЗИТИ", client.Visits.ToString(), "◷"); AddMetric(stats, 1, "БАЛАНС", client.AccountBalanceText, "₴");
         AddMetric(stats, 2, "УЛЮБЛЕНА ГРА", string.IsNullOrWhiteSpace(client.FavoriteGame) ? "Ще не вказано" : client.FavoriteGame, "✦"); AddMetric(stats, 3, "ОСТАННІЙ ВІЗИТ", client.LastVisitText, "↗");
         content.Children.Add(stats);
+
+        var monthStart = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1).AddMonths(-5);
+        var monthly = Enumerable.Range(0, 6).Select(offset =>
+        {
+            var month = monthStart.AddMonths(offset);
+            return (Month: month, Amount: sessions.Where(item => item.EndedAt.Year == month.Year && item.EndedAt.Month == month.Month).Sum(item => item.AccruedAmount));
+        }).ToArray();
+        var peak = monthly.Select(item => item.Amount).DefaultIfEmpty().Max();
+        var activity = new StackPanel { Spacing = 8 };
+        activity.Children.Add(new TextBlock { Text = "ВІДВІДУВАННЯ ТА НАРАХУВАННЯ · 6 МІСЯЦІВ", FontSize = 9, Foreground = Brush("#A39888"), FontWeight = FontWeight.SemiBold });
+        var chart = new Grid { ColumnDefinitions = new ColumnDefinitions("*,*,*,*,*,*"), ColumnSpacing = 8 };
+        for (var index = 0; index < monthly.Length; index++)
+        {
+            var item = monthly[index];
+            var height = peak <= 0 ? 4 : Math.Max(4, 46 * (double)(item.Amount / peak));
+            var column = new StackPanel { Spacing = 4, VerticalAlignment = VerticalAlignment.Bottom };
+            column.Children.Add(new TextBlock { Text = item.Amount.ToString("0", CultureInfo.GetCultureInfo("uk-UA")) + " ₴", FontSize = 8, Foreground = Brush("#A39888"), HorizontalAlignment = HorizontalAlignment.Center });
+            column.Children.Add(new Border { Height = height, Background = Brush(item.Amount == peak && peak > 0 ? "#D6EF55" : "#3D362C"), CornerRadius = new CornerRadius(4, 4, 0, 0), HorizontalAlignment = HorizontalAlignment.Stretch });
+            column.Children.Add(new TextBlock { Text = item.Month.ToString("MMM", CultureInfo.GetCultureInfo("uk-UA")), FontSize = 8, Foreground = Brush("#A39888"), HorizontalAlignment = HorizontalAlignment.Center });
+            Grid.SetColumn(column, index); chart.Children.Add(column);
+        }
+        activity.Children.Add(chart);
+        content.Children.Add(new Border { Background = Brush("#1C1914"), BorderBrush = Brush("#3D362C"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Padding = new Thickness(12), Child = activity });
 
         var next = new Border { Background = Brush("#18231D"), BorderBrush = Brush("#34452D"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(12), Padding = new Thickness(13) };
         var nextStack = new StackPanel { Spacing = 5 };

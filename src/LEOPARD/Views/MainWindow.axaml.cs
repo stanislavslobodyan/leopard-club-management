@@ -46,6 +46,26 @@ public partial class MainWindow : Window
             await new ClientTimelineWindow(client, viewModel.GetClientTimeline(client.Id), viewModel.GetClientBalanceTimeline(client.Id), viewModel.GetClientNextReservation(client)).ShowDialog(this);
     }
 
+    private async void ManageShift_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel { LocalFeatures: not null } viewModel) return;
+        await new ShiftManagementWindow(viewModel.LocalFeatures, viewModel.EmployeeDisplayName).ShowDialog(this);
+        viewModel.RefreshDataCommand.Execute(null);
+    }
+
+    private void Accent_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { Tag: string color } && DataContext is MainViewModel viewModel)
+            viewModel.SetAccent(color);
+    }
+
+    private async void RedeemLoyalty_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ClientCard client } || DataContext is not MainViewModel viewModel || !viewModel.CanManageRecords || !viewModel.SupportsLocalFeatures) return;
+        var result = await new LoyaltyRedemptionWindow(client.Name, client.LoyaltyPoints).ShowDialog<LoyaltyRedemption?>(this);
+        if (result is not null) viewModel.RedeemLoyaltyPoints(client.Id, result.Points, result.Note);
+    }
+
     private async void AdjustClientBalance_Click(object? sender, RoutedEventArgs e)
     {
         if (sender is not Button { DataContext: ClientCard client } || DataContext is not MainViewModel viewModel || !viewModel.CanManageBalances) return;
