@@ -78,6 +78,7 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<HistorySessionCard> HistorySessions { get; } = [];
     public ObservableCollection<ClubNotification> Notifications { get; } = [];
     public ObservableCollection<OccupancyBarViewModel> HourlyOccupancy { get; } = [];
+    public ObservableCollection<HeatmapDayViewModel> OccupancyHeatmap { get; } = [];
     public ObservableCollection<string> FilterOptions { get; }
     public string EmployeeDisplayName => _employee.DisplayName;
     public string EmployeeRole => _employee.Role;
@@ -216,6 +217,7 @@ public partial class MainViewModel : ViewModelBase
         "Клієнти" => "Клієнти",
         "Тарифи" => "Тарифи",
         "Історія" => "Історія",
+        "Аналітика" => "Аналітика завантаженості",
         "Сеанси" => "Активні сеанси",
         "Налаштування" => "Налаштування",
         _ => "Огляд"
@@ -228,6 +230,7 @@ public partial class MainViewModel : ViewModelBase
         "Клієнти" => "База клієнтів та історія відвідувань.",
         "Тарифи" => "Правила вартості та погодинні пропозиції клубу.",
         "Історія" => "Завершені сеанси та нарахування за використаний час.",
+        "Аналітика" => "Кількість завершених сеансів за днями тижня та годинами за останні 30 днів.",
         "Сеанси" => "Керуйте активними сеансами та контролюйте залишок часу.",
         "Налаштування" => "Локальне збереження та підключення робочих місць.",
         _ => "Усе, що відбувається у клубі зараз."
@@ -242,6 +245,7 @@ public partial class MainViewModel : ViewModelBase
     public bool IsClients => SelectedPage == "Клієнти";
     public bool IsTariffs => SelectedPage == "Тарифи";
     public bool IsHistory => SelectedPage == "Історія";
+    public bool IsAnalytics => SelectedPage == "Аналітика";
     public bool IsSettings => SelectedPage == "Налаштування";
     public bool IsAllSessionFilter => SelectedFilter == "Усі";
     public bool IsActiveSessionFilter => SelectedFilter == "Активні";
@@ -260,6 +264,7 @@ public partial class MainViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(IsClients))]
     [NotifyPropertyChangedFor(nameof(IsTariffs))]
     [NotifyPropertyChangedFor(nameof(IsHistory))]
+    [NotifyPropertyChangedFor(nameof(IsAnalytics))]
     [NotifyPropertyChangedFor(nameof(IsSettings))]
     [NotifyPropertyChangedFor(nameof(IsMobileStartAction))]
     [NotifyPropertyChangedFor(nameof(IsMobileBookingAction))]
@@ -520,6 +525,7 @@ public partial class MainViewModel : ViewModelBase
         ApplyTariffFilter();
         _sessionCache = _repository.GetActiveSessions();
         HistorySessions.ReplaceWith(_repository.GetCompletedSessions());
+        RefreshOccupancyHeatmap();
         RefreshAccruedAmount();
         Notifications.ReplaceWith(_repository.GetNotifications());
         ApplyComputerFilter();
@@ -562,6 +568,33 @@ public partial class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(HasNoUpcomingReservation));
         OnPropertyChanged(nameof(HasUrgentSessions));
         OnPropertyChanged(nameof(SessionAttentionText));
+    }
+
+    private void RefreshOccupancyHeatmap()
+    {
+        var days = new[] { (DayOfWeek.Monday, "Пн"), (DayOfWeek.Tuesday, "Вт"), (DayOfWeek.Wednesday, "Ср"),
+            (DayOfWeek.Thursday, "Чт"), (DayOfWeek.Friday, "Пт"), (DayOfWeek.Saturday, "Сб"), (DayOfWeek.Sunday, "Нд") };
+        var recent = HistorySessions.Where(session => session.StartedAt >= DateTime.Today.AddDays(-30)).ToArray();
+        var counts = days.ToDictionary(item => item.Item1, item => Enumerable.Range(12, 12).ToDictionary(hour => hour, _ => 0));
+        foreach (var session in recent)
+            if (session.StartedAt.Hour is >= 12 and <= 23)
+                counts[session.StartedAt.DayOfWeek][session.StartedAt.Hour]++;
+        var max = counts.Values.SelectMany(row => row.Values).DefaultIfEmpty(0).Max();
+        OccupancyHeatmap.Clear();
+        foreach (var (day, label) in days)
+        {
+            var row = new HeatmapDayViewModel(label);
+            for (var hour = 12; hour <= 23; hour++)
+            {
+                var count = counts[day][hour];
+                var intensity = max == 0 ? 0 : (double)count / max;
+                var red = (int)(24 + (199 - 24) * intensity);
+                var green = (int)(32 + (243 - 32) * intensity);
+                var blue = (int)(43 + (107 - 43) * intensity);
+                row.Cells.Add(new HeatmapCellViewModel(hour.ToString("00"), count, $"#{red:X2}{green:X2}{blue:X2}"));
+            }
+            OccupancyHeatmap.Add(row);
+        }
     }
 
     private void RefreshAccruedAmount()
@@ -1128,6 +1161,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand] private void ShowClients() => SelectedPage = "Клієнти";
     [RelayCommand] private void ShowTariffs() => SelectedPage = "Тарифи";
     [RelayCommand] private void ShowHistory() => SelectedPage = "Історія";
+    [RelayCommand] private void ShowAnalytics() => SelectedPage = "Аналітика";
     [RelayCommand] private void ShowSettings() => SelectedPage = "Налаштування";
     [RelayCommand] private void ToggleNotifications() => IsNotificationPanelOpen = !IsNotificationPanelOpen;
     [RelayCommand] private void RefreshData() { Refresh(); StatusMessage = "Дані оновлено."; }
