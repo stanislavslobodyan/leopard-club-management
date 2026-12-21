@@ -18,6 +18,7 @@ public interface IClubRepository
     bool SetTariffArchived(int id, bool archived);
     bool AddReservation(int computerId, int clientId, DateTime startsAt, int durationMinutes, string note, int? reservationId = null);
     void CancelReservation(int id);
+    bool SetReservationOutcome(int id, string outcome);
     IReadOnlyList<ClientCard> GetClients(bool includeArchived = false);
     int AddClient(string name, string phone, string email, string? birthDate, decimal accountBalance, string note, string favoriteGame = "Інша гра");
     bool UpdateClient(int id, string name, string phone, string email, string? birthDate, decimal accountBalance, string note);

@@ -24,6 +24,8 @@ public sealed record ReservationCard(
     string Status)
 {
     public string Note { get; init; } = "";
+    public bool CanResolve => Status == "Підтверджено" && StartsAt <= DateTime.Now;
+    public string StatusDisplay => Status switch { "Відвідав" => "Відвідав", "Не з’явився" => "Неявка", _ => Status };
     public string EndText => StartsAt.AddMinutes(DurationMinutes).ToString("HH:mm");
     public string TimeRangeText => $"{StartsAt:HH:mm}–{EndText}";
     public string DateText => StartsAt.ToString("d MMMM yyyy", CultureInfo.GetCultureInfo("uk-UA"));

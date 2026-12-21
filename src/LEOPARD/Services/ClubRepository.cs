@@ -168,7 +168,7 @@ public sealed class ClubRepository : IClubRepository
         using (var reservations = db.CreateCommand())
         {
             reservations.Transaction = tx;
-            reservations.CommandText = "SELECT StartsAt,DurationMinutes FROM Reservations WHERE ComputerId=$pc AND Status<>'Скасовано';";
+            reservations.CommandText = "SELECT StartsAt,DurationMinutes FROM Reservations WHERE ComputerId=$pc AND Status='Підтверджено';";
             reservations.Parameters.AddWithValue("$pc", computerId);
             using var reader = reservations.ExecuteReader();
             while (reader.Read())
@@ -273,7 +273,7 @@ public sealed class ClubRepository : IClubRepository
     private bool IsReserved(int computerId)
     {
         using var db=Open(); using var cmd=db.CreateCommand();
-        cmd.CommandText="SELECT COUNT(*) FROM Reservations WHERE ComputerId=$pc AND Status<>'Скасовано' AND StartsAt>$now;";
+        cmd.CommandText="SELECT COUNT(*) FROM Reservations WHERE ComputerId=$pc AND Status='Підтверджено' AND StartsAt>$now;";
         cmd.Parameters.AddWithValue("$pc",computerId); cmd.Parameters.AddWithValue("$now",DateTime.Now.ToString("O"));
         return Convert.ToInt32(cmd.ExecuteScalar())>0;
     }
@@ -336,7 +336,7 @@ public sealed class ClubRepository : IClubRepository
         if (archived)
         {
             using var busy = db.CreateCommand();
-            busy.CommandText = "SELECT (EXISTS(SELECT 1 FROM Sessions WHERE ComputerId=$id AND EndedAt IS NULL) OR EXISTS(SELECT 1 FROM Reservations WHERE ComputerId=$id AND Status<>'Скасовано' AND StartsAt>$now));";
+            busy.CommandText = "SELECT (EXISTS(SELECT 1 FROM Sessions WHERE ComputerId=$id AND EndedAt IS NULL) OR EXISTS(SELECT 1 FROM Reservations WHERE ComputerId=$id AND Status='Підтверджено' AND StartsAt>$now));";
             busy.Parameters.AddWithValue("$id", id);
             busy.Parameters.AddWithValue("$now", DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
             if (Convert.ToInt32(busy.ExecuteScalar()) != 0) return false;
@@ -380,7 +380,7 @@ public sealed class ClubRepository : IClubRepository
         using (var existing = db.CreateCommand())
         {
             existing.Transaction = tx;
-            existing.CommandText = "SELECT Id,StartsAt,DurationMinutes FROM Reservations WHERE ComputerId=$pc AND Status<>'Скасовано' AND ($exclude IS NULL OR Id<>$exclude);";
+            existing.CommandText = "SELECT Id,StartsAt,DurationMinutes FROM Reservations WHERE ComputerId=$pc AND Status='Підтверджено' AND ($exclude IS NULL OR Id<>$exclude);";
             existing.Parameters.AddWithValue("$pc", computerId);
             existing.Parameters.AddWithValue("$exclude", (object?)reservationId ?? DBNull.Value);
             using var reader = existing.ExecuteReader();
@@ -406,6 +406,15 @@ public sealed class ClubRepository : IClubRepository
         using var db=Open(); using var cmd=db.CreateCommand();
         cmd.CommandText="UPDATE Reservations SET Status='Скасовано' WHERE Id=$id AND Status<>'Скасовано';";
         cmd.Parameters.AddWithValue("$id", id); cmd.ExecuteNonQuery();
+    }
+
+    public bool SetReservationOutcome(int id, string outcome)
+    {
+        if (outcome is not ("Відвідав" or "Не з’явився")) return false;
+        using var db = Open(); using var cmd = db.CreateCommand();
+        cmd.CommandText = "UPDATE Reservations SET Status=$status WHERE Id=$id AND Status='Підтверджено' AND StartsAt<=$now;";
+        cmd.Parameters.AddWithValue("$status", outcome); cmd.Parameters.AddWithValue("$id", id); cmd.Parameters.AddWithValue("$now", DateTime.Now.ToString("O"));
+        return cmd.ExecuteNonQuery() == 1;
     }
 
     public IReadOnlyList<ClientCard> GetClients(bool includeArchived = false)
@@ -463,7 +472,7 @@ public sealed class ClubRepository : IClubRepository
         if (archived)
         {
             using var busy = db.CreateCommand();
-            busy.CommandText = "SELECT (EXISTS(SELECT 1 FROM Sessions WHERE ClientId=$id AND EndedAt IS NULL) OR EXISTS(SELECT 1 FROM Reservations WHERE ClientId=$id AND Status<>'Скасовано' AND StartsAt>$now));";
+            busy.CommandText = "SELECT (EXISTS(SELECT 1 FROM Sessions WHERE ClientId=$id AND EndedAt IS NULL) OR EXISTS(SELECT 1 FROM Reservations WHERE ClientId=$id AND Status='Підтверджено' AND StartsAt>$now));";
             busy.Parameters.AddWithValue("$id", id);
             busy.Parameters.AddWithValue("$now", DateTime.Now.ToString("O", CultureInfo.InvariantCulture));
             if (Convert.ToInt32(busy.ExecuteScalar()) != 0) return false;

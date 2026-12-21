@@ -69,6 +69,7 @@ public sealed class HttpClubRepository : IClubRepository
         return reservationId is int id ? Succeeded(Send(HttpMethod.Put, $"api/reservations/{id}", body)) : Succeeded(Send(HttpMethod.Post, "api/reservations", body));
     }
     public void CancelReservation(int id) => Succeeded(Send(HttpMethod.Delete, $"api/reservations/{id}"));
+    public bool SetReservationOutcome(int id, string outcome) => false;
     public bool AddSessionNotification(int sessionId, string kind, string title, string message) =>
         Succeeded(Send(HttpMethod.Post, "api/notifications", new NotificationRequest(sessionId, kind, title, message)));
     public void MarkNotificationRead(int id) => Succeeded(Send(HttpMethod.Patch, $"api/notifications/{id}/read"));

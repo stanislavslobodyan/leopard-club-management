@@ -86,6 +86,7 @@ public partial class MainViewModel : ViewModelBase
     public bool CanManageRecords => _employee.Role is "Власник" or "Адміністратор";
     public bool CanManageEmployees => CanManageRecords;
     public bool CanBackupLocalDatabase => !_isRemoteRepository;
+    public bool CanResolveReservations => !_isRemoteRepository;
     public IReadOnlyList<HistorySessionCard> GetClientTimeline(int clientId) => HistorySessions.Where(item => item.ClientId == clientId).ToList();
     public ReservationCard? GetClientNextReservation(ClientCard client) => Reservations.Where(item => item.ClientName == client.Name && item.StartsAt >= DateTime.Now).OrderBy(item => item.StartsAt).FirstOrDefault();
     public ObservableCollection<string> GameOptions { get; } =
@@ -186,6 +187,8 @@ public partial class MainViewModel : ViewModelBase
     public string ClientEmptyStateText => ShowArchivedClients ? "Архів клієнтів порожній." : "Клієнтів за цим запитом не знайдено.";
     public string TariffEmptyStateText => ShowArchivedTariffs ? "Архів тарифів порожній." : "Активних тарифів поки немає.";
     public bool HasNoReservations => Reservations.Count == 0;
+    public int ReservationsAttendedCount => Reservations.Count(item => item.Status == "Відвідав");
+    public int ReservationsNoShowCount => Reservations.Count(item => item.Status == "Не з’явився");
     public bool HasClientFormError => !string.IsNullOrWhiteSpace(NewClientErrorMessage);
     public bool CanSaveClient
     {
@@ -511,6 +514,8 @@ public partial class MainViewModel : ViewModelBase
         Computers.ReplaceWith(ComputerRecords.Where(c => !c.IsArchived));
         AvailableComputers.ReplaceWith(Computers.Where(c => c.Status == "Вільний"));
         Reservations.ReplaceWith(_repository.GetReservations());
+        OnPropertyChanged(nameof(ReservationsAttendedCount));
+        OnPropertyChanged(nameof(ReservationsNoShowCount));
         OnPropertyChanged(nameof(ReservationsForSelectedDay));
         OnPropertyChanged(nameof(SelectedDayReservationCount));
         OnPropertyChanged(nameof(HasNoReservationsForSelectedDay));
@@ -1013,6 +1018,23 @@ public partial class MainViewModel : ViewModelBase
         if (reservation is not null) Audit("Скасування бронювання", $"{reservation.ClientName} · {reservation.ComputerLabel} · {reservation.StartText}");
         Refresh();
         StatusMessage = "Бронювання скасовано.";
+    }
+
+    [RelayCommand] private void MarkReservationAttended(int id) => SetReservationOutcome(id, "Відвідав");
+    [RelayCommand] private void MarkReservationNoShow(int id) => SetReservationOutcome(id, "Не з’явився");
+
+    private void SetReservationOutcome(int id, string outcome)
+    {
+        var reservation = Reservations.FirstOrDefault(item => item.Id == id);
+        if (reservation is null || !reservation.CanResolve) return;
+        if (!_repository.SetReservationOutcome(id, outcome))
+        {
+            StatusMessage = "Не вдалося оновити результат бронювання.";
+            return;
+        }
+        Audit("Результат бронювання", $"{reservation.ClientName} · {reservation.ComputerLabel}: {outcome}");
+        Refresh();
+        StatusMessage = $"Бронювання позначено: {outcome}.";
     }
 
     [RelayCommand]
