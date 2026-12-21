@@ -153,7 +153,38 @@
             <Setter Property="CornerRadius" Value="8" />
             <Setter Property="FontSize" Value="12" />
         </Style>
-        <Style Selector="ProgressBar">
+        <Style Selector="Border.panel:pointerover">
+            <Setter Property="BorderBrush" Value="#3A4052" />
+        </Style>
+        <Style Selector="Border.metric:pointerover">
+            <Setter Property="BorderBrush" Value="#3A4052" />
+        </Style>
+        <Style Selector="Button:pointerover">
+            <Setter Property="Background" Value="#252938" />
+            <Setter Property="BorderBrush" Value="#3A4052" />
+            <Setter Property="Foreground" Value="#F6F7FA" />
+        </Style>
+        <Style Selector="Button:disabled">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+        <Style Selector="TextBox:focus">
+            <Setter Property="BorderBrush" Value="#D7FF57" />
+        </Style>
+        <Style Selector="ComboBox:focus">
+            <Setter Property="BorderBrush" Value="#D7FF57" />
+        </Style>
+        <Style Selector="DatePicker">
+            <Setter Property="Background" Value="#10121A" />
+            <Setter Property="Foreground" Value="#F6F7FA" />
+            <Setter Property="BorderBrush" Value="#303946" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>
+        <Style Selector="CalendarDatePicker">
+            <Setter Property="Background" Value="#10121A" />
+            <Setter Property="Foreground" Value="#F6F7FA" />
+            <Setter Property="BorderBrush" Value="#303946" />
+            <Setter Property="CornerRadius" Value="8" />
+        </Style>        <Style Selector="ProgressBar">
             <Setter Property="Foreground" Value="#D7FF57" />
             <Setter Property="Background" Value="#292C3A" />
             <Setter Property="Height" Value="6" />

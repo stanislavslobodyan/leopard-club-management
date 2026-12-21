@@ -17,16 +17,16 @@ public sealed class ClientBalanceWindow : Window
     public ClientBalanceWindow(string clientName, decimal balance)
     {
         Title = "Зміна балансу клієнта"; Width = 420; Height = 350; CanResize = false;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0E13"); Foreground = Brush("#F2F4F7");
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0D14"); Foreground = Brush("#F6F7FA");
         var form = new StackPanel { Spacing = 11, Margin = new Thickness(22), VerticalAlignment = VerticalAlignment.Center };
         form.Children.Add(new TextBlock { Text = "Рух балансу", FontSize = 22, FontWeight = Avalonia.Media.FontWeight.Bold });
-        form.Children.Add(new TextBlock { Text = $"{clientName} · Поточний баланс {balance.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴", FontSize = 11, Foreground = Brush("#AAB5C5"), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+        form.Children.Add(new TextBlock { Text = $"{clientName} · Поточний баланс {balance.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴", FontSize = 11, Foreground = Brush("#98A2B4"), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
         form.Children.Add(_operation); form.Children.Add(_amount); form.Children.Add(_note); form.Children.Add(_error);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 7 };
         var cancel = new Button { Content = "Скасувати" }; cancel.Click += (_, _) => Close(null);
-        var save = new Button { Content = "Записати", Background = Brush("#C7F36B"), Foreground = Brush("#10140C") }; save.Click += (_, _) => Save();
+        var save = new Button { Content = "Записати", Background = Brush("#D7FF57"), Foreground = Brush("#12160C") }; save.Click += (_, _) => Save();
         buttons.Children.Add(cancel); buttons.Children.Add(save); form.Children.Add(buttons);
-        Content = new Border { Background = Brush("#151A22"), BorderBrush = Brush("#242B36"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Margin = new Thickness(12), Child = form };
+        Content = new Border { Background = Brush("#181A25"), BorderBrush = Brush("#292C3A"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Margin = new Thickness(12), Child = form };
     }
 
     private void Save()

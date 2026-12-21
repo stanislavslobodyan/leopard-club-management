@@ -17,16 +17,16 @@ public sealed class ChangePasswordWindow : Window
     public ChangePasswordWindow(EmployeeAccount employee)
     {
         _employee = employee; Title = "Зміна пароля"; Width = 410; Height = 380; CanResize = false;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0E13"); Foreground = Brush("#F2F4F7");
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0D14"); Foreground = Brush("#F6F7FA");
         var content = new StackPanel { Spacing = 11, Margin = new Thickness(22), VerticalAlignment = VerticalAlignment.Center };
         content.Children.Add(new TextBlock { Text = "Змінити пароль", FontSize = 22, FontWeight = Avalonia.Media.FontWeight.Bold });
-        content.Children.Add(new TextBlock { Text = $"Обліковий запис · {employee.Username}", FontSize = 11, Foreground = Brush("#9BA7B7") });
+        content.Children.Add(new TextBlock { Text = $"Обліковий запис · {employee.Username}", FontSize = 11, Foreground = Brush("#8892A5") });
         content.Children.Add(_current); content.Children.Add(_next); content.Children.Add(_confirm); content.Children.Add(_message);
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right, Spacing = 7 };
         var cancel = new Button { Content = "Скасувати" }; cancel.Click += (_, _) => Close();
-        var save = new Button { Content = "Зберегти пароль", Background = Brush("#C7F36B"), Foreground = Brush("#10140C") }; save.Click += (_, _) => Save();
+        var save = new Button { Content = "Зберегти пароль", Background = Brush("#D7FF57"), Foreground = Brush("#12160C") }; save.Click += (_, _) => Save();
         buttons.Children.Add(cancel); buttons.Children.Add(save); content.Children.Add(buttons);
-        Content = new Border { Background = Brush("#151A22"), BorderBrush = Brush("#242B36"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Margin = new Thickness(12), Child = content };
+        Content = new Border { Background = Brush("#181A25"), BorderBrush = Brush("#292C3A"), BorderThickness = new Thickness(1), CornerRadius = new CornerRadius(10), Margin = new Thickness(12), Child = content };
     }
 
     private void Save()

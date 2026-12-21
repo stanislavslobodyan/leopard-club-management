@@ -21,7 +21,7 @@ public sealed class RevenueReportWindow : Window
     private readonly DatePicker _to = new() { SelectedDate = DateTimeOffset.Now };
     private readonly StackPanel _rows = new() { Spacing = 5 };
     private readonly TextBlock _summary = new() { FontSize = 15, FontWeight = Avalonia.Media.FontWeight.Bold };
-    private readonly TextBlock _status = new() { FontSize = 10, Foreground = Brush("#9BA7B7"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
+    private readonly TextBlock _status = new() { FontSize = 10, Foreground = Brush("#8892A5"), TextWrapping = Avalonia.Media.TextWrapping.Wrap };
     private readonly Button _export = new() { Content = "Експортувати CSV", IsEnabled = false };
     private IReadOnlyList<RevenueDay> _data = [];
 
@@ -29,10 +29,10 @@ public sealed class RevenueReportWindow : Window
     {
         _viewModel = viewModel;
         Title = "Звіт нарахувань LEOPARD"; Width = 650; Height = 650; MinWidth = 430; MinHeight = 420;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0E13"); Foreground = Brush("#F2F4F7");
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = Brush("#0B0D14"); Foreground = Brush("#F6F7FA");
         var content = new StackPanel { Spacing = 12, Margin = new Thickness(18) };
         content.Children.Add(new TextBlock { Text = "Нарахування за період", FontSize = 22, FontWeight = Avalonia.Media.FontWeight.Bold });
-        content.Children.Add(new TextBlock { Text = "Суми завершених сеансів за кожен день. Це нарахування за послуги, не підтвердження фактичної оплати.", FontSize = 11, Foreground = Brush("#9BA7B7"), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
+        content.Children.Add(new TextBlock { Text = "Суми завершених сеансів за кожен день. Це нарахування за послуги, не підтвердження фактичної оплати.", FontSize = 11, Foreground = Brush("#8892A5"), TextWrapping = Avalonia.Media.TextWrapping.Wrap });
         var filters = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, VerticalAlignment = VerticalAlignment.Center };
         filters.Children.Add(new TextBlock { Text = "Від", VerticalAlignment = VerticalAlignment.Center, FontSize = 11 }); filters.Children.Add(_from);
         filters.Children.Add(new TextBlock { Text = "До", VerticalAlignment = VerticalAlignment.Center, FontSize = 11 }); filters.Children.Add(_to);
@@ -62,14 +62,14 @@ public sealed class RevenueReportWindow : Window
         foreach (var day in days)
         {
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("125,*,85"), Margin = new Thickness(0, 1) };
-            row.Children.Add(new TextBlock { Text = day.DateText, FontSize = 10, Foreground = Brush("#AAB5C5"), VerticalAlignment = VerticalAlignment.Center });
+            row.Children.Add(new TextBlock { Text = day.DateText, FontSize = 10, Foreground = Brush("#98A2B4"), VerticalAlignment = VerticalAlignment.Center });
             var track = new Grid { Height = 14, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5, 0) };
-            track.Children.Add(new Border { Background = Brush("#202834"), CornerRadius = new CornerRadius(4) });
-            if (max > 0) track.Children.Add(new Border { Background = Brush("#C7F36B"), CornerRadius = new CornerRadius(4), Width = Math.Max(3, 170 * (double)(day.Amount / max)), HorizontalAlignment = HorizontalAlignment.Left });
+            track.Children.Add(new Border { Background = Brush("#20222C"), CornerRadius = new CornerRadius(4) });
+            if (max > 0) track.Children.Add(new Border { Background = Brush("#D7FF57"), CornerRadius = new CornerRadius(4), Width = Math.Max(3, 170 * (double)(day.Amount / max)), HorizontalAlignment = HorizontalAlignment.Left });
             Grid.SetColumn(track, 1); row.Children.Add(track);
-            var amount = new TextBlock { Text = day.AmountText, FontSize = 10, Foreground = Brush("#C7F36B"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
+            var amount = new TextBlock { Text = day.AmountText, FontSize = 10, Foreground = Brush("#D7FF57"), HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center };
             Grid.SetColumn(amount, 2); row.Children.Add(amount);
-            _rows.Children.Add(new Border { Background = Brush("#151A22"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7), Child = row });
+            _rows.Children.Add(new Border { Background = Brush("#181A25"), CornerRadius = new CornerRadius(5), Padding = new Thickness(7), Child = row });
         }
         _status.Text = $"Показано {days.Count} днів. День без завершених сеансів має нульове нарахування.";
         _export.IsEnabled = true;
