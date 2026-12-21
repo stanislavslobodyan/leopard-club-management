@@ -27,6 +27,7 @@ public partial class SessionCardViewModel : ObservableObject
     public string StartedAtText => _session.StartedAt.ToString("HH:mm");
     public string ScheduleText => $"{_session.StartedAt:HH:mm}–{_session.PlannedEnd:HH:mm} · {FormatDuration(_session.PlannedEnd - _session.StartedAt)}";
     public string DurationText => FormatDuration(_now - _session.StartedAt);
+    public double ProgressPercent => Math.Clamp((_now - _session.StartedAt).TotalSeconds / Math.Max(1, (_session.PlannedEnd - _session.StartedAt).TotalSeconds) * 100, 0, 100);
     public string AccruedText => (_session.HourlyRate * (decimal)Math.Max(0, (_now - _session.StartedAt).TotalHours))
         .ToString("0.00", System.Globalization.CultureInfo.GetCultureInfo("uk-UA")) + " ₴";
     public string RemainingText
@@ -46,13 +47,14 @@ public partial class SessionCardViewModel : ObservableObject
         <= 30 => $"{Math.Ceiling((_session.PlannedEnd - _now).TotalMinutes)} хв до кінця",
         _ => "Активний"
     };
-    public string StatusColor => (_session.PlannedEnd - _now).TotalMinutes <= 30 ? "#FFB454" : "#C7F36B";
+    public string StatusColor => (_session.PlannedEnd - _now).TotalMinutes <= 30 ? "#FFB454" : "#D7FF57";
 
     public void UpdateTime(DateTime now)
     {
         _now = now;
         OnPropertyChanged(nameof(DurationText));
         OnPropertyChanged(nameof(AccruedText));
+        OnPropertyChanged(nameof(ProgressPercent));
         OnPropertyChanged(nameof(RemainingText));
         OnPropertyChanged(nameof(StatusText));
         OnPropertyChanged(nameof(StatusColor));

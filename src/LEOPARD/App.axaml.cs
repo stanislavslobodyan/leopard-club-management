@@ -1,4 +1,5 @@
 using Avalonia;
+using System.Globalization;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using LEOPARD.ViewModels;
@@ -11,6 +12,9 @@ public partial class App : Application
 {
     public override void Initialize()
     {
+        var ukrainian = CultureInfo.GetCultureInfo("uk-UA");
+        CultureInfo.DefaultThreadCurrentCulture = ukrainian;
+        CultureInfo.DefaultThreadCurrentUICulture = ukrainian;
         AvaloniaXamlLoader.Load(this);
     }
 
