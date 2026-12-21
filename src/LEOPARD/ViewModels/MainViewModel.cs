@@ -12,17 +12,22 @@ namespace LEOPARD.ViewModels;
 
 public partial class MainViewModel : ViewModelBase
 {
-    private readonly ClubRepository _repository = new();
+    private readonly IClubRepository _repository;
     private readonly DispatcherTimer _clock;
     private IReadOnlyList<ClubSession> _sessionCache = [];
     private bool _returnToStartAfterClient;
     private readonly HashSet<(int SessionId, string Kind)> _checkedAlerts = [];
     private DateTime _accrualDate = DateTime.Today;
+    private DateTime _lastRemoteRefresh = DateTime.MinValue;
     private decimal _todayAccruedAmount;
     private int _visitsThisMonth;
+    private bool _isRemoteRepository;
 
     public MainViewModel()
     {
+        var serverUrl = Environment.GetEnvironmentVariable("LEOPARD_API_URL");
+        _isRemoteRepository = !string.IsNullOrWhiteSpace(serverUrl);
+        _repository = _isRemoteRepository ? new HttpClubRepository(serverUrl!) : new ClubRepository();
         FilterOptions = new ObservableCollection<string> { "Усі", "Активні", "Менше 15 хв", "Потрібна увага" };
         Refresh();
         _clock = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
@@ -34,6 +39,11 @@ public partial class MainViewModel : ViewModelBase
             foreach (var session in ActiveSessions)
                 session.UpdateTime(now);
             CheckSessionAlerts(now);
+            if (_isRemoteRepository && now - _lastRemoteRefresh >= TimeSpan.FromSeconds(5))
+            {
+                _lastRemoteRefresh = now;
+                Refresh();
+            }
             if (SelectedFilter is "Менше 15 хв" or "Потрібна увага")
                 ApplySessionFilter();
             OnPropertyChanged(nameof(CurrentTimeText));

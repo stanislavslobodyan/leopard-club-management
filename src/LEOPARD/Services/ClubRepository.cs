@@ -4,7 +4,7 @@ using System.Globalization;
 
 namespace LEOPARD.Services;
 
-public sealed class ClubRepository
+public sealed class ClubRepository : IClubRepository
 {
     private readonly string _connectionString;
 
