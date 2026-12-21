@@ -24,7 +24,17 @@ public partial class App : Application
             {
                 if (login.SignedInAccount is null) { desktop.Shutdown(); return; }
                 AuditLogService.Record(login.SignedInAccount.DisplayName, login.SignedInAccount.Role, "Вхід", "Працівник увійшов у систему.");
-                var main = new MainWindow { DataContext = new MainViewModel(login.SignedInAccount) };
+                var viewModel = new MainViewModel(login.SignedInAccount);
+                if (viewModel.CanBackupLocalDatabase)
+                {
+                    try
+                    {
+                        var backup = new DatabaseBackupService().CreateDailyAutomaticBackup();
+                        if (backup is not null) AuditLogService.Record(login.SignedInAccount.DisplayName, login.SignedInAccount.Role, "Автоматична резервна копія", Path.GetFileName(backup));
+                    }
+                    catch (Exception ex) { viewModel.StatusMessage = $"Не вдалося створити автоматичну копію: {ex.Message}"; }
+                }
+                var main = new MainWindow { DataContext = viewModel };
                 desktop.MainWindow = main;
                 main.Show();
             };

@@ -6,6 +6,17 @@ public sealed class DatabaseBackupService
 {
     public string DatabasePath { get; } = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "LEOPARD", "club.sqlite3");
 
+    public string? CreateDailyAutomaticBackup()
+    {
+        var folder = Path.Combine(Path.GetDirectoryName(DatabasePath)!, "Backups");
+        Directory.CreateDirectory(folder);
+        var destination = Path.Combine(folder, $"club-{DateTime.Today:yyyyMMdd}.sqlite3");
+        if (!File.Exists(destination)) CreateBackup(destination);
+        foreach (var old in Directory.GetFiles(folder, "club-*.sqlite3").OrderByDescending(File.GetLastWriteTimeUtc).Skip(14))
+            File.Delete(old);
+        return File.Exists(destination) ? destination : null;
+    }
+
     public void CreateBackup(string destination)
     {
         destination = Path.GetFullPath(destination);
