@@ -93,6 +93,46 @@ public partial class MainWindow : Window
 
     private static string CsvEscape(string value) => $"\"{value.Replace("\"", "\"\"").Replace("\r", " ").Replace("\n", " ")}\"";
 
+    private async void CreateBackup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || !viewModel.CanBackupLocalDatabase) return;
+        var sqlite = new FilePickerFileType("SQLite backup") { Patterns = new[] { "*.sqlite3", "*.db" } };
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Зберегти резервну копію LEOPARD",
+            SuggestedFileName = $"LEOPARD-backup-{DateTime.Now:yyyy-MM-dd-HHmm}.sqlite3",
+            DefaultExtension = "sqlite3", FileTypeChoices = new[] { sqlite }
+        });
+        if (file is null) return;
+        try
+        {
+            new DatabaseBackupService().CreateBackup(file.Path.LocalPath);
+            viewModel.StatusMessage = $"Резервну копію збережено: {file.Path.LocalPath}";
+            AuditLogService.Record(viewModel.EmployeeDisplayName, viewModel.EmployeeRole, "Створення резервної копії", file.Name);
+        }
+        catch (Exception ex) { viewModel.StatusMessage = $"Не вдалося створити копію: {ex.Message}"; }
+    }
+
+    private async void RestoreBackup_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel viewModel || !viewModel.CanBackupLocalDatabase) return;
+        var sqlite = new FilePickerFileType("SQLite backup") { Patterns = new[] { "*.sqlite3", "*.db" } };
+        var file = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Вибрати резервну копію LEOPARD", AllowMultiple = false, FileTypeFilter = new[] { sqlite }
+        });
+        if (file.Count == 0) return;
+        if (await new ConfirmRestoreWindow(file[0].Name).ShowDialog<bool?>(this) != true) return;
+        try
+        {
+            var safetyCopy = new DatabaseBackupService().RestoreBackup(file[0].Path.LocalPath);
+            viewModel.RefreshDataCommand.Execute(null);
+            viewModel.StatusMessage = $"Базу відновлено. Попередню копію збережено: {Path.GetFileName(safetyCopy)}";
+            AuditLogService.Record(viewModel.EmployeeDisplayName, viewModel.EmployeeRole, "Відновлення резервної копії", file[0].Name);
+        }
+        catch (Exception ex) { viewModel.StatusMessage = $"Не вдалося відновити копію: {ex.Message}"; }
+    }
+
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && ReferenceEquals(e.Source, sender))
