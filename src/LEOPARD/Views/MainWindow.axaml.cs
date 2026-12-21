@@ -59,6 +59,12 @@ public partial class MainWindow : Window
             await new RevenueReportWindow(viewModel).ShowDialog(this);
     }
 
+    private async void ChangePassword_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel)
+            await new ChangePasswordWindow(viewModel.Employee).ShowDialog(this);
+    }
+
     private async void SwitchEmployee_Click(object? sender, RoutedEventArgs e)
     {
         var login = new EmployeeLoginWindow();

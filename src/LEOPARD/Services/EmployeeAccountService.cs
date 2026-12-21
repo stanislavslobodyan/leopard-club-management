@@ -47,6 +47,17 @@ public sealed class EmployeeAccountService
         _accounts[index] = _accounts[index] with { IsActive = active }; Save(); return true;
     }
 
+    public bool ChangePassword(string username, string currentPassword, string newPassword, out string error)
+    {
+        if (Authenticate(username, currentPassword) is null) { error = "Поточний пароль неправильний."; return false; }
+        if (newPassword.Length < 8) { error = "Новий пароль має містити щонайменше 8 символів."; return false; }
+        var index = _accounts.FindIndex(a => a.Username.Equals(username, StringComparison.OrdinalIgnoreCase));
+        if (index < 0) { error = "Обліковий запис не знайдений."; return false; }
+        var salt = Convert.ToBase64String(RandomNumberGenerator.GetBytes(16));
+        _accounts[index] = _accounts[index] with { Salt = salt, PasswordHash = Hash(newPassword, salt) };
+        Save(); error = ""; return true;
+    }
+
     private static string Hash(string password, string salt) => Convert.ToBase64String(Rfc2898DeriveBytes.Pbkdf2(password, Convert.FromBase64String(salt), 210_000, HashAlgorithmName.SHA256, 32));
     private void Save() => File.WriteAllText(FilePath, JsonSerializer.Serialize(_accounts, JsonOptions));
 }
