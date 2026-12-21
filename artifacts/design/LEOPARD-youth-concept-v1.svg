@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1380" viewBox="0 0 1800 1380">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0B0D14"/><stop offset="1" stop-color="#11101C"/></linearGradient>
+    <linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#D7FF57"/><stop offset=".55" stop-color="#A9ED54"/><stop offset="1" stop-color="#4FD7C8"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8256F4"/><stop offset="1" stop-color="#3B2D76"/></linearGradient>
+    <linearGradient id="cyan" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#47D9D1"/><stop offset="1" stop-color="#207A82"/></linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="20" flood-color="#000" flood-opacity=".38"/></filter>
+    <style>
+      .ui{font-family:Inter,Segoe UI,Arial,sans-serif}.muted{fill:#8790A4}.white{fill:#F7F7FA}.lime{fill:#D7FF57}.tiny{font-size:11px;letter-spacing:1.15px;font-weight:700}.small{font-size:13px}.mid{font-size:16px}.bold{font-weight:700}.heavy{font-weight:800}
+    </style>
+  </defs>
+  <rect width="1800" height="1380" fill="url(#bg)"/>
+  <circle cx="1640" cy="90" r="260" fill="#6D4AE8" opacity=".08"/><circle cx="80" cy="1180" r="320" fill="#43DCCF" opacity=".05"/>
+  <g class="ui">
+    <text x="66" y="66" fill="#D7FF57" font-size="14" font-weight="800" letter-spacing="2">LEOPARD / CLUB OS</text>
+    <text x="66" y="119" class="white heavy" font-size="38">Новий візуальний напрям</text>
+    <text x="67" y="151" class="muted" font-size="15">Більш молодіжний · енергійний · ігровий, але зручний для щоденної роботи</text>
+    <rect x="1471" y="48" width="263" height="42" rx="21" fill="#1C2030" stroke="#30344A"/><circle cx="1497" cy="69" r="5" fill="#D7FF57"/><text x="1512" y="74" fill="#C9CDDA" font-size="12" font-weight="700" letter-spacing="1">CONCEPT 01 · DARK NEON</text>
+
+    <!-- desktop app frame -->
+    <g filter="url(#shadow)"><rect x="66" y="190" width="1668" height="930" rx="22" fill="#10121A" stroke="#292C3A" stroke-width="2"/></g>
+    <rect x="66" y="190" width="224" height="930" rx="22" fill="#12141D"/><path d="M290 190v930" stroke="#292C3A"/>
+    <rect x="88" y="216" width="42" height="42" rx="14" fill="url(#hero)"/><path d="M100 244l9-20 8 20 5-10" fill="none" stroke="#10121A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="143" y="235" class="white heavy" font-size="17" letter-spacing="1">LEOPARD</text><text x="143" y="251" class="muted" font-size="9" letter-spacing="1.35">CLUB CONTROL</text>
+    <rect x="85" y="282" width="186" height="38" rx="11" fill="#1A1D29" stroke="#2B2E3C"/><circle cx="103" cy="301" r="4" fill="#D7FF57"/><text x="116" y="306" fill="#D4D6DE" font-size="12">Київ · Поділ</text><path d="M248 298l5 5 5-5" fill="none" stroke="#747D90" stroke-width="1.5"/>
+    <text x="91" y="354" class="muted tiny">РОБОЧИЙ ПРОСТІР</text>
+    <rect x="82" y="370" width="194" height="42" rx="11" fill="#292D21"/><rect x="82" y="370" width="3" height="42" rx="1.5" fill="#D7FF57"/><text x="101" y="397" class="lime" font-size="15">▦</text><text x="126" y="397" class="white bold" font-size="13">Огляд</text>
+    <text x="101" y="450" fill="#9299AA" font-size="15">◉</text><text x="126" y="450" fill="#B7BBC7" font-size="13">Активні сеанси</text>
+    <text x="101" y="498" fill="#9299AA" font-size="15">▣</text><text x="126" y="498" fill="#B7BBC7" font-size="13">Бронювання</text>
+    <text x="101" y="546" fill="#9299AA" font-size="15">▤</text><text x="126" y="546" fill="#B7BBC7" font-size="13">Комп’ютери</text>
+    <text x="101" y="594" fill="#9299AA" font-size="15">♙</text><text x="126" y="594" fill="#B7BBC7" font-size="13">Клієнти</text>
+    <text x="101" y="642" fill="#9299AA" font-size="15">◇</text><text x="126" y="642" fill="#B7BBC7" font-size="13">Тарифи</text>
+    <text x="101" y="690" fill="#9299AA" font-size="15">◷</text><text x="126" y="690" fill="#B7BBC7" font-size="13">Історія</text>
+    <rect x="85" y="1006" width="186" height="78" rx="13" fill="#1B1E29" stroke="#2A2D3A"/><circle cx="105" cy="1031" r="12" fill="#3D2C71"/><text x="101" y="1035" fill="#D5B7FF" font-size="11" font-weight="700">9</text><text x="124" y="1029" class="white bold" font-size="11">9 із 12 ПК активні</text><text x="101" y="1055" class="muted" font-size="10">Зал працює на 75%</text><rect x="101" y="1065" width="150" height="5" rx="3" fill="#303342"/><rect x="101" y="1065" width="112" height="5" rx="3" fill="#D7FF57"/>
+    <text x="90" y="1102" class="muted" font-size="9">LEOPARD CLUB · v2.0</text>
+
+    <!-- top bar -->
+    <text x="326" y="235" class="muted" font-size="12">ВІВТОРОК, 18 ЛИСТОПАДА</text><text x="326" y="272" class="white heavy" font-size="25">Йо, адміністраторе <tspan fill="#D7FF57">✦</tspan></text>
+    <rect x="1127" y="216" width="275" height="42" rx="13" fill="#181B25" stroke="#2B2E3B"/><text x="1147" y="242" class="muted" font-size="13">⌕  Знайти клієнта, ПК...</text>
+    <rect x="1418" y="216" width="120" height="42" rx="13" fill="#181B25"/><circle cx="1441" cy="237" r="5" fill="#D7FF57"/><text x="1455" y="242" class="white bold" font-size="14">18:42</text>
+    <circle cx="1572" cy="237" r="18" fill="#28243A"/><text x="1568" y="241" fill="#D0B8FF" font-size="10" font-weight="700">AM</text><text x="1600" y="233" class="white bold" font-size="12">Андрій</text><text x="1600" y="248" class="muted" font-size="10">Адміністратор</text>
+
+    <!-- hero -->
+    <rect x="322" y="297" width="1378" height="218" rx="20" fill="url(#hero)"/>
+    <circle cx="1626" cy="355" r="128" fill="#DFFFFF" opacity=".13"/><circle cx="1552" cy="478" r="88" fill="#261E60" opacity=".12"/>
+    <rect x="350" y="323" width="115" height="28" rx="14" fill="#122015" opacity=".88"/><circle cx="368" cy="337" r="4" fill="#D7FF57"/><text x="381" y="341" fill="#E9F7CE" font-size="10" font-weight="700" letter-spacing="1">CLUB IS LIVE</text>
+    <text x="350" y="394" fill="#10151A" font-size="33" font-weight="800">Сьогодні в клубі —</text><text x="350" y="431" fill="#10151A" font-size="33" font-weight="800">повний двіж.</text>
+    <text x="352" y="466" fill="#273137" font-size="13">Стан залу, активні сеанси й важливе — в одному місці.</text>
+    <rect x="352" y="482" width="131" height="1" fill="#455449" opacity=".5"/>
+    <text x="1113" y="347" fill="#203029" font-size="10" font-weight="800" letter-spacing="1">ЗАРАЗ У ГРІ</text><text x="1110" y="403" fill="#10151A" font-size="47" font-weight="800">09</text><text x="1170" y="402" fill="#203029" font-size="13" font-weight="600">/ 12 ПК</text><path d="M1235 379h1" stroke="#24342B"/><text x="1273" y="347" fill="#203029" font-size="10" font-weight="800" letter-spacing="1">НАРАХОВАНО СЬОГОДНІ</text><text x="1270" y="401" fill="#10151A" font-size="31" font-weight="800">4 280 ₴</text>
+    <!-- playful monitor illustration -->
+    <g transform="translate(1510 330)"><rect x="0" y="0" width="133" height="94" rx="12" fill="#10151A" stroke="#304046" stroke-width="3"/><rect x="8" y="8" width="117" height="70" rx="7" fill="#20294A"/><path d="M16 63q18-42 36-12t34-15 33 9v28H16z" fill="#8A64F6" opacity=".78"/><circle cx="90" cy="30" r="13" fill="#D7FF57"/><path d="M57 94v15m-17 0h52" stroke="#10151A" stroke-width="7" stroke-linecap="round"/><rect x="-20" y="22" width="15" height="55" rx="6" fill="#151922" stroke="#34404A"/><circle cx="-12" cy="68" r="3" fill="#D7FF57"/><rect x="140" y="22" width="15" height="55" rx="6" fill="#151922" stroke="#34404A"/><circle cx="148" cy="68" r="3" fill="#4FD7C8"/></g>
+
+    <!-- stat cards -->
+    <g><rect x="322" y="537" width="326" height="112" rx="16" fill="#181A25" stroke="#282B38"/><rect x="342" y="556" width="36" height="36" rx="12" fill="#292D21"/><text x="352" y="580" class="lime" font-size="16">◉</text><text x="393" y="570" class="muted tiny">ЗАРАЗ У ЗАЛІ</text><text x="393" y="615" class="white heavy" font-size="25">9 <tspan class="muted" font-size="14" font-weight="500">сеансів</tspan></text><text x="570" y="615" fill="#A5E76E" font-size="11" font-weight="700">+2 за годину</text></g>
+    <g><rect x="665" y="537" width="326" height="112" rx="16" fill="#181A25" stroke="#282B38"/><rect x="685" y="556" width="36" height="36" rx="12" fill="#22263A"/><text x="695" y="580" fill="#7B88FF" font-size="16">▣</text><text x="736" y="570" class="muted tiny">БРОНЮВАННЯ</text><text x="736" y="615" class="white heavy" font-size="25">4 <tspan class="muted" font-size="14" font-weight="500">сьогодні</tspan></text><text x="898" y="615" fill="#9A9FFF" font-size="11" font-weight="700">2 найближче</text></g>
+    <g><rect x="1008" y="537" width="326" height="112" rx="16" fill="#181A25" stroke="#282B38"/><rect x="1028" y="556" width="36" height="36" rx="12" fill="#302444"/><text x="1038" y="580" fill="#D39BFF" font-size="16">♙</text><text x="1079" y="570" class="muted tiny">НОВІ КЛІЄНТИ</text><text x="1079" y="615" class="white heavy" font-size="25">+12 <tspan class="muted" font-size="14" font-weight="500">за місяць</tspan></text><text x="1236" y="615" fill="#D39BFF" font-size="11" font-weight="700">+18%</text></g>
+    <g><rect x="1351" y="537" width="349" height="112" rx="16" fill="#181A25" stroke="#282B38"/><rect x="1371" y="556" width="36" height="36" rx="12" fill="#1B3033"/><text x="1381" y="580" fill="#55E5D9" font-size="16">⌁</text><text x="1422" y="570" class="muted tiny">ПІК ЗАВАНТАЖЕННЯ</text><text x="1422" y="615" class="white heavy" font-size="25">19:00 <tspan class="muted" font-size="14" font-weight="500">· вечір</tspan></text><text x="1606" y="615" fill="#55E5D9" font-size="11" font-weight="700">88%</text></g>
+
+    <!-- lower panels -->
+    <rect x="322" y="673" width="891" height="414" rx="17" fill="#171922" stroke="#282B38"/>
+    <text x="347" y="711" class="white bold" font-size="17">Активні сеанси</text><text x="347" y="732" class="muted" font-size="11">Хто зараз грає і кому скоро час завершувати</text>
+    <rect x="1063" y="692" width="123" height="31" rx="10" fill="#252831"/><text x="1081" y="712" fill="#D6D8E1" font-size="10" font-weight="700">УСІ СЕАНСИ ↗</text>
+    <rect x="345" y="752" width="845" height="34" rx="8" fill="#20222C"/><text x="361" y="774" class="muted tiny">ПК</text><text x="444" y="774" class="muted tiny">КЛІЄНТ</text><text x="649" y="774" class="muted tiny">ГРА</text><text x="837" y="774" class="muted tiny">ЗАЛИШОК</text><text x="1045" y="774" class="muted tiny">СТАТУС</text>
+    <g font-size="12"><circle cx="368" cy="812" r="13" fill="#292D21"/><text x="358" y="816" fill="#D7FF57" font-size="9" font-weight="700">01</text><text x="444" y="816" class="white bold">Максим Коваль</text><text x="649" y="816" fill="#A9ADC0">Counter-Strike 2</text><text x="837" y="816" fill="#FF9B75" font-weight="700">08 хв</text><rect x="1039" y="800" width="112" height="24" rx="12" fill="#45272B"/><circle cx="1054" cy="812" r="3" fill="#FF7E7E"/><text x="1064" y="816" fill="#FFB0AA" font-size="10">ПІД КОНТРОЛЕМ</text>
+      <path d="M345 839h845" stroke="#292B35"/><circle cx="368" cy="865" r="13" fill="#292D21"/><text x="358" y="869" fill="#D7FF57" font-size="9" font-weight="700">04</text><text x="444" y="869" class="white bold">Софія Марченко</text><text x="649" y="869" fill="#A9ADC0">Valorant</text><text x="837" y="869" class="white">42 хв</text><rect x="1039" y="853" width="84" height="24" rx="12" fill="#253326"/><circle cx="1054" cy="865" r="3" fill="#9BE768"/><text x="1064" y="869" fill="#B5EB83" font-size="10">У ГРІ</text>
+      <path d="M345 892h845" stroke="#292B35"/><circle cx="368" cy="918" r="13" fill="#292D21"/><text x="358" y="922" fill="#D7FF57" font-size="9" font-weight="700">08</text><text x="444" y="922" class="white bold">Данило Романюк</text><text x="649" y="922" fill="#A9ADC0">Dota 2</text><text x="837" y="922" class="white">1 год 12 хв</text><rect x="1039" y="906" width="84" height="24" rx="12" fill="#253326"/><circle cx="1054" cy="918" r="3" fill="#9BE768"/><text x="1064" y="922" fill="#B5EB83" font-size="10">У ГРІ</text>
+      <path d="M345 945h845" stroke="#292B35"/><circle cx="368" cy="971" r="13" fill="#292D21"/><text x="358" y="975" fill="#D7FF57" font-size="9" font-weight="700">11</text><text x="444" y="975" class="white bold">Артем Мельник</text><text x="649" y="975" fill="#A9ADC0">Apex Legends</text><text x="837" y="975" class="white">2 год 03 хв</text><rect x="1039" y="959" width="84" height="24" rx="12" fill="#253326"/><circle cx="1054" cy="971" r="3" fill="#9BE768"/><text x="1064" y="975" fill="#B5EB83" font-size="10">У ГРІ</text></g>
+    <rect x="1231" y="673" width="469" height="257" rx="17" fill="#171922" stroke="#282B38"/>
+    <text x="1256" y="711" class="white bold" font-size="17">Пульс клубу</text><text x="1256" y="733" class="muted" font-size="11">Завантаження залу за сьогодні</text>
+    <g transform="translate(1270 765)"><path d="M0 118h390" stroke="#333643"/><path d="M0 78h390M0 38h390" stroke="#272A35" stroke-dasharray="3 5"/><path d="M6 104C42 100 50 84 75 89S106 101 137 71s45-8 71-12 44 13 73-22 44-2 58-10 28-6 45-25" fill="none" stroke="#D7FF57" stroke-width="4" stroke-linecap="round"/><path d="M6 104C42 100 50 84 75 89S106 101 137 71s45-8 71-12 44 13 73-22 44-2 58-10 28-6 45-25v126H6z" fill="#D7FF57" opacity=".08"/><circle cx="359" cy="22" r="6" fill="#D7FF57" stroke="#171922" stroke-width="3"/><g class="muted" font-size="9"><text x="0" y="140">12:00</text><text x="93" y="140">15:00</text><text x="192" y="140">18:00</text><text x="291" y="140">21:00</text><text x="354" y="140">23:00</text></g></g>
+    <rect x="1231" y="950" width="469" height="137" rx="17" fill="url(#purple)"/><circle cx="1650" cy="1002" r="52" fill="#C2A3FF" opacity=".13"/><text x="1257" y="987" fill="#E6DBFF" font-size="10" font-weight="800" letter-spacing="1.2">NEXT UP</text><text x="1257" y="1019" class="white heavy" font-size="18">Бронювання за 18 хв</text><text x="1257" y="1043" fill="#D3C4F7" font-size="11">ПК-07 · Софія Марченко · 19:00</text><rect x="1257" y="1058" width="112" height="22" rx="11" fill="#F4F0FF"/><text x="1273" y="1073" fill="#38286A" font-size="9" font-weight="800">ВІДКРИТИ ↗</text>
+
+    <!-- concept note strip -->
+    <text x="70" y="1185" class="lime tiny">ВІЗУАЛЬНА МОВА</text><text x="70" y="1221" class="white heavy" font-size="20">Менше «офісної адмінки» — більше клубної енергії.</text>
+    <text x="70" y="1252" class="muted" font-size="12">Чіткі статуси · помітні дії · м’які картки · яскраві акценти лише там, де вони допомагають.</text>
+    <g transform="translate(1104 1170)"><rect width="96" height="52" rx="13" fill="#0B0D14" stroke="#303341"/><text x="12" y="71" class="muted" font-size="10">BACKGROUND</text><rect x="112" width="96" height="52" rx="13" fill="#181A25"/><text x="120" y="71" class="muted" font-size="10">SURFACE</text><rect x="224" width="96" height="52" rx="13" fill="#D7FF57"/><text x="227" y="71" class="muted" font-size="10">ACID LIME</text><rect x="336" width="96" height="52" rx="13" fill="#8256F4"/><text x="344" y="71" class="muted" font-size="10">PURPLE</text><rect x="448" width="96" height="52" rx="13" fill="#47D9D1"/><text x="458" y="71" class="muted" font-size="10">CYAN</text></g>
+  </g>
+</svg>

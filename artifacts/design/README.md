@@ -2,6 +2,7 @@
 
 Ці зображення — прев’ю нового напряму, а не поточний інтерфейс програми.
 
+- `LEOPARD-youth-concept-v1.png` — початковий напрям dark neon.
 - `LEOPARD-youth-concept-v2-dashboard.png` — огляд клубу, активність і картки популярних ігор.
 - `LEOPARD-youth-concept-v2-computers.png` — сітка ПК зі статусом, грою та залишком часу.
 - `LEOPARD-youth-concept-v2-client.png` — картка клієнта з таймлайном, балансом і вподобаними іграми.
