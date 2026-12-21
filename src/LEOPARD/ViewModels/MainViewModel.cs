@@ -84,6 +84,8 @@ public partial class MainViewModel : ViewModelBase
     public EmployeeAccount Employee => _employee;
     public bool CanManageRecords => _employee.Role is "Власник" or "Адміністратор";
     public bool CanManageEmployees => CanManageRecords;
+    public IReadOnlyList<HistorySessionCard> GetClientTimeline(int clientId) => HistorySessions.Where(item => item.ClientId == clientId).ToList();
+    public ReservationCard? GetClientNextReservation(ClientCard client) => Reservations.Where(item => item.ClientName == client.Name && item.StartsAt >= DateTime.Now).OrderBy(item => item.StartsAt).FirstOrDefault();
     public ObservableCollection<string> GameOptions { get; } =
         ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =

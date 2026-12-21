@@ -101,6 +101,7 @@ public sealed record HistorySessionCard(
     decimal AccruedAmount,
     int PointsAwarded)
 {
+    public int ClientId { get; init; }
     public string PeriodText => $"{StartedAt:dd.MM.yyyy HH:mm} — {EndedAt:HH:mm}";
     public string DurationText => $"{DurationMinutes / 60} год {DurationMinutes % 60:00} хв";
     public string AmountText => $"{AccruedAmount.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴";

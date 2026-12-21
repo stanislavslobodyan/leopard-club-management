@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using LEOPARD.ViewModels;
+using LEOPARD.Models;
 
 namespace LEOPARD.Views;
 
@@ -33,6 +34,12 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainViewModel viewModel && viewModel.CanManageEmployees)
             await new EmployeeAccountsWindow(viewModel.Employee).ShowDialog(this);
+    }
+
+    private async void ClientTimeline_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Button { DataContext: ClientCard client } && DataContext is MainViewModel viewModel)
+            await new ClientTimelineWindow(client, viewModel.GetClientTimeline(client.Id), viewModel.GetClientNextReservation(client)).ShowDialog(this);
     }
 
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
