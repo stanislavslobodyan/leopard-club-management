@@ -22,9 +22,11 @@ public partial class MainViewModel : ViewModelBase
     private decimal _todayAccruedAmount;
     private int _visitsThisMonth;
     private bool _isRemoteRepository;
+    private readonly EmployeeAccount _employee;
 
-    public MainViewModel()
+    public MainViewModel(EmployeeAccount employee)
     {
+        _employee = employee;
         var serverUrl = Environment.GetEnvironmentVariable("LEOPARD_API_URL");
         _isRemoteRepository = !string.IsNullOrWhiteSpace(serverUrl);
         _repository = _isRemoteRepository ? new HttpClubRepository(serverUrl!) : new ClubRepository();
@@ -77,6 +79,11 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<ClubNotification> Notifications { get; } = [];
     public ObservableCollection<OccupancyBarViewModel> HourlyOccupancy { get; } = [];
     public ObservableCollection<string> FilterOptions { get; }
+    public string EmployeeDisplayName => _employee.DisplayName;
+    public string EmployeeRole => _employee.Role;
+    public EmployeeAccount Employee => _employee;
+    public bool CanManageRecords => _employee.Role is "Власник" or "Адміністратор";
+    public bool CanManageEmployees => CanManageRecords;
     public ObservableCollection<string> GameOptions { get; } =
         ["Counter-Strike 2", "Valorant", "Dota 2", "Apex Legends", "Fortnite", "Інша гра"];
     public ObservableCollection<DurationChoice> DurationOptions { get; } =
@@ -723,6 +730,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleComputerArchive(int id)
     {
+        if (!CanManageRecords) return;
         var computer = ComputerRecords.FirstOrDefault(item => item.Id == id);
         if (computer is null) return;
         if (!_repository.SetComputerArchived(id, !computer.IsArchived))
@@ -739,6 +747,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleClientArchive(int id)
     {
+        if (!CanManageRecords) return;
         var client = ClientRecords.FirstOrDefault(item => item.Id == id);
         if (client is null) return;
         if (!_repository.SetClientArchived(id, !client.IsArchived))
@@ -755,6 +764,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ToggleTariffArchive(int id)
     {
+        if (!CanManageRecords) return;
         var tariff = TariffRecords.FirstOrDefault(item => item.Id == id);
         if (tariff is null) return;
         if (!_repository.SetTariffArchived(id, !tariff.IsArchived))
@@ -771,6 +781,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void EditComputer(int id)
     {
+        if (!CanManageRecords) return;
         var item = ComputerRecords.FirstOrDefault(computer => computer.Id == id && !computer.IsArchived);
         if (item is null) return;
         EditingComputerId = item.Id;
@@ -789,6 +800,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ShowNewComputerDialog()
     {
+        if (!CanManageRecords) return;
         EditingComputerId = null;
         NewComputerLabel = ""; NewComputerZone = ZoneOptions.First(); NewComputerNetworkName = ""; NewComputerProcessor = ""; NewComputerGraphicsCard = "";
         NewComputerMemory = ""; NewComputerMonitor = ""; NewComputerStorage = ""; ComputerFormError = "";
@@ -798,6 +810,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SaveNewComputer()
     {
+        if (!CanManageRecords) return;
         if (NewComputerLabel.Trim().Length < 2 || string.IsNullOrWhiteSpace(NewComputerZone))
         {
             ComputerFormError = "Вкажіть назву робочого місця та зону.";
@@ -828,6 +841,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ShowNewTariffDialog()
     {
+        if (!CanManageRecords) return;
         EditingTariffId = null;
         NewTariffName = ""; NewTariffDescription = ""; NewTariffPrice = ""; NewTariffDurationMinutes = "60";
         NewTariffAvailability = TariffAvailabilityOptions.First(); NewTariffBadge = ""; TariffFormError = "";
@@ -837,6 +851,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void EditTariff(int id)
     {
+        if (!CanManageRecords) return;
         var item = TariffRecords.FirstOrDefault(tariff => tariff.Id == id && !tariff.IsArchived);
         if (item is null) return;
         EditingTariffId = item.Id;
@@ -853,6 +868,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SaveNewTariff()
     {
+        if (!CanManageRecords) return;
         if (!int.TryParse(NewTariffDurationMinutes, out var durationMinutes) || durationMinutes <= 0 ||
             !decimal.TryParse(NewTariffPrice.Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out var price) || price <= 0)
         {
@@ -1011,6 +1027,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void ShowNewClientDialog()
     {
+        if (!CanManageRecords) return;
         EditingClientId = null;
         _returnToStartAfterClient = IsStartDialogOpen;
         if (_returnToStartAfterClient)
@@ -1029,6 +1046,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void EditClient(int id)
     {
+        if (!CanManageRecords) return;
         var client = ClientRecords.FirstOrDefault(item => item.Id == id && !item.IsArchived);
         if (client is null) return;
         _returnToStartAfterClient = false;
@@ -1048,6 +1066,7 @@ public partial class MainViewModel : ViewModelBase
     [RelayCommand]
     private void SaveNewClient()
     {
+        if (!CanManageRecords) return;
         if (!CanSaveClient)
         {
             NewClientErrorMessage = "Перевірте ім’я, телефон, формат електронної пошти та початковий баланс.";

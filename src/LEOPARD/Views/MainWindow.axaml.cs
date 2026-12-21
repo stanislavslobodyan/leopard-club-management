@@ -29,6 +29,12 @@ public partial class MainWindow : Window
 
     private void CloseWindow_Click(object? sender, RoutedEventArgs e) => Close();
 
+    private async void ManageEmployees_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel viewModel && viewModel.CanManageEmployees)
+            await new EmployeeAccountsWindow(viewModel.Employee).ShowDialog(this);
+    }
+
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && ReferenceEquals(e.Source, sender))
