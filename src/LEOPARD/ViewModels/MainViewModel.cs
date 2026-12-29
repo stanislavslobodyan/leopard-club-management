@@ -72,6 +72,7 @@ public partial class MainViewModel : ViewModelBase
     public ObservableCollection<SessionCardViewModel> ActiveSessions { get; } = [];
     public LocalClubFeaturesService? LocalFeatures => _localFeatures;
     public bool SupportsLocalFeatures => _localFeatures is not null;
+    public bool CanManageLocalFeatures => CanManageRecords && _localFeatures is not null;
     public ClubShift? CurrentShift => _localFeatures?.GetCurrentShift();
     public string ShiftButtonText => CurrentShift is null ? "Зміна" : "Зміна · відкрита";
     [ObservableProperty] private string accentColor = "#D6EF55";
@@ -113,6 +114,21 @@ public partial class MainViewModel : ViewModelBase
         Audit("Обмін бонусів", $"{client.Name}: списано {points} балів · {note}");
         Refresh();
         StatusMessage = $"Списано {points} бонусних балів клієнта «{client.Name}».";
+        return true;
+    }
+
+    public bool RecordSessionPayment(int sessionId, decimal amount, string method, string note)
+    {
+        if (!CanManageRecords || _localFeatures is null) return false;
+        var session = HistorySessions.FirstOrDefault(item => item.Id == sessionId);
+        if (session is null || !_localFeatures.RecordPayment(sessionId, amount, method, _employee.DisplayName, note))
+        {
+            StatusMessage = "Сума оплати не може перевищувати неоплачений залишок цього сеансу.";
+            return false;
+        }
+        Audit("Оплата сеансу", $"{session.ClientName} · {session.ComputerLabel} · {amount:0.00} грн · {method}");
+        Refresh();
+        StatusMessage = $"Оплату {amount:0.00} ₴ записано.";
         return true;
     }
 
@@ -656,7 +672,12 @@ public partial class MainViewModel : ViewModelBase
         TariffRecords.ReplaceWith(_repository.GetTariffs(includeArchived: true));
         Tariffs.ReplaceWith(TariffRecords.Where(t => !t.IsArchived));
         ApplyTariffFilter();
-        HistorySessions.ReplaceWith(_repository.GetCompletedSessions());
+        var completed = _repository.GetCompletedSessions();
+        HistorySessions.ReplaceWith(completed.Select(session =>
+        {
+            var payment = _localFeatures?.GetPaymentSummary(session.Id) ?? new SessionPaymentSummary(session.AccruedAmount, 0);
+            return session with { PaidAmount = payment.Paid, RemainingAmount = payment.Remaining, PaymentStatusText = payment.StatusText, CanRecordPayment = payment.Remaining > 0.005m && CanManageRecords && _localFeatures is not null };
+        }));
         OnPropertyChanged(nameof(SessionsLast30Days));
         OnPropertyChanged(nameof(AverageSessionDurationText));
         OnPropertyChanged(nameof(TopGameText));

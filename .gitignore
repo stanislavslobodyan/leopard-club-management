@@ -27,3 +27,7 @@ Thumbs.db
 # Legacy top-level folder is outside the solution
 /Services/
 
+
+# Local installer build output
+/artifacts/installer/publish/
+/artifacts/installer/LEOPARD-Setup-*.exe

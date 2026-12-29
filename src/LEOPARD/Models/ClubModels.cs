@@ -115,6 +115,12 @@ public sealed record HistorySessionCard(
     int PointsAwarded)
 {
     public int ClientId { get; init; }
+    public decimal PaidAmount { get; init; }
+    public decimal RemainingAmount { get; init; }
+    public string PaymentStatusText { get; init; } = "Не оплачено";
+    public bool NeedsPayment => RemainingAmount > 0.005m;
+    public bool CanRecordPayment { get; init; }
+    public string PaymentStatusColor => RemainingAmount <= 0.005m ? "#9FE2B2" : PaidAmount > 0 ? "#FFCA78" : "#E08B62";
     public string PeriodText => $"{StartedAt:dd.MM.yyyy HH:mm} — {EndedAt:HH:mm}";
     public string DurationText => $"{DurationMinutes / 60} год {DurationMinutes % 60:00} хв";
     public string AmountText => $"{AccruedAmount.ToString("0.00", CultureInfo.GetCultureInfo("uk-UA"))} ₴";

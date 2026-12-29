@@ -79,6 +79,55 @@ public partial class MainWindow : Window
             await new RevenueReportWindow(viewModel).ShowDialog(this);
     }
 
+    private async void OpenBusinessAnalytics_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel { LocalFeatures: not null } viewModel)
+            await new BusinessAnalyticsWindow(viewModel.LocalFeatures).ShowDialog(this);
+    }
+
+    private async void RecordSessionPayment_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: HistorySessionCard session } || DataContext is not MainViewModel { LocalFeatures: not null } viewModel || !viewModel.CanManageRecords) return;
+        var entry = await new SessionPaymentWindow(session).ShowDialog<PaymentEntry?>(this);
+        if (entry is not null) viewModel.RecordSessionPayment(session.Id, entry.Amount, entry.Method, entry.Note);
+    }
+
+    private async void ManageMaintenance_Click(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: ComputerCard computer } || DataContext is not MainViewModel { LocalFeatures: not null } viewModel || !viewModel.CanManageRecords) return;
+        var service = viewModel.LocalFeatures;
+        if (computer.IsInMaintenance)
+        {
+            var active = service.GetMaintenanceHistory(computer.Id).FirstOrDefault(item => item.CompletedAt is null);
+            if (active is null) return;
+            var result = await new MaintenanceCompletionWindow(computer.ComputerLabel).ShowDialog<MaintenanceCompletion?>(this);
+            if (result is null || !service.CompleteMaintenance(active.Id, result.Resolution, result.Cost, viewModel.EmployeeDisplayName)) return;
+            AuditLogService.Record(viewModel.EmployeeDisplayName, viewModel.EmployeeRole, "Завершення обслуговування ПК", $"{computer.ComputerLabel} · {result.Resolution} · {result.Cost:0.00} грн");
+        }
+        else
+        {
+            if (computer.Status is "Активний" or "Заброньований") { viewModel.StatusMessage = "Завершіть сеанс або бронювання перед технічним обслуговуванням ПК."; return; }
+            var reason = await new MaintenanceReasonWindow(computer.ComputerLabel).ShowDialog<string?>(this);
+            if (string.IsNullOrWhiteSpace(reason)) return;
+            service.SetMaintenance(computer.Id, true, reason, viewModel.EmployeeDisplayName);
+            AuditLogService.Record(viewModel.EmployeeDisplayName, viewModel.EmployeeRole, "Початок обслуговування ПК", $"{computer.ComputerLabel} · {reason}");
+        }
+        viewModel.RefreshDataCommand.Execute(null);
+    }
+
+    private async void OpenMaintenanceHistory_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel { LocalFeatures: not null } viewModel || !viewModel.CanManageRecords) return;
+        await new MaintenanceHistoryWindow(viewModel.LocalFeatures, viewModel.EmployeeDisplayName).ShowDialog(this);
+        viewModel.RefreshDataCommand.Execute(null);
+    }
+
+    private async void OpenPaymentLedger_Click(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainViewModel { LocalFeatures: not null } viewModel && viewModel.CanManageRecords)
+            await new PaymentLedgerWindow(viewModel.LocalFeatures).ShowDialog(this);
+    }
+
     private async void ChangePassword_Click(object? sender, RoutedEventArgs e)
     {
         if (DataContext is MainViewModel viewModel)
